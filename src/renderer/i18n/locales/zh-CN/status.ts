@@ -1,0 +1,31 @@
+export default {
+  noSession: "无会话",
+  sessionHint: "{{agentId}} / {{sessionId}}",
+  errorDetailTitle: "错误详情",
+  errorDetailUnavailable: "暂无错误详情",
+  viewErrorDetail: "查看错误详情",
+  models: {
+    ready: "模型就绪",
+    configure: "配置模型",
+  },
+  runtimeState: {
+    idle: "空闲",
+    ready: "就绪",
+    streaming: "生成中",
+    retrying: "正在重试",
+    "awaiting-approval": "等待确认",
+    error: "错误",
+  },
+  appPhase: {
+    "project-unselected": "未选择项目",
+    "provider-not-configured": "未配置 provider",
+    "runtime-initializing": "正在初始化 runtime",
+    "session-restoring": "正在恢复会话",
+    ready: "就绪",
+    streaming: "生成中",
+    retrying: "正在重试",
+    "awaiting-approval": "等待确认",
+    "restore-failed": "恢复失败",
+    "runtime-error": "Runtime 错误",
+  },
+};

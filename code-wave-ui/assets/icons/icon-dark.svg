@@ -1,0 +1,74 @@
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="night-base" x1="176" y1="80" x2="858" y2="984" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#123F78"/>
+      <stop offset="0.52" stop-color="#09265B"/>
+      <stop offset="1" stop-color="#071538"/>
+    </linearGradient>
+    <linearGradient id="night-aqua" x1="42" y1="646" x2="888" y2="790" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#55DDD7"/>
+      <stop offset="1" stop-color="#21B9C8"/>
+    </linearGradient>
+    <linearGradient id="night-cyan" x1="44" y1="728" x2="879" y2="870" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#16BFEF"/>
+      <stop offset="1" stop-color="#087BD9"/>
+    </linearGradient>
+    <linearGradient id="night-blue" x1="76" y1="802" x2="965" y2="925" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#0A65C7"/>
+      <stop offset="1" stop-color="#0A3B91"/>
+    </linearGradient>
+    <clipPath id="night-squircle">
+      <rect x="40" y="40" width="944" height="944" rx="216"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#night-squircle)">
+    <rect x="40" y="40" width="944" height="944" fill="url(#night-base)"/>
+
+    <rect x="469" y="235" width="28" height="73" rx="14" fill="#F3FAFF"/>
+    <circle cx="483" cy="216" r="39" fill="#F3FAFF"/>
+
+    <path
+      d="M483 296C348 296 260 359 260 478C260 568 284 620 337 650V711C337 725 353 733 364 724L452 665H546C652 665 710 592 710 480C710 360 619 296 483 296Z"
+      fill="#F3FAFF"
+    />
+    <rect x="326" y="390" width="320" height="166" rx="82" fill="#061538"/>
+    <circle cx="407" cy="474" r="27" fill="#6BE8E0"/>
+    <circle cx="560" cy="474" r="27" fill="#6BE8E0"/>
+
+    <path
+      d="M40 692C176 787 331 779 491 690C621 618 721 552 810 554C893 556 942 614 929 692C925 719 913 733 898 728C884 724 881 707 876 690C868 666 846 654 814 655C740 657 666 706 573 763C394 872 196 850 40 724V692Z"
+      fill="#EAF7FF"
+    />
+
+    <path
+      d="M40 714C181 809 336 800 499 714C630 645 727 595 800 607C842 614 869 635 876 669C847 650 812 649 773 663C700 689 633 744 548 793C369 897 189 875 40 747V714Z"
+      fill="url(#night-aqua)"
+    />
+
+    <path
+      d="M40 756C187 858 345 846 505 759C632 690 726 650 792 660C833 666 863 686 879 716C849 697 816 695 790 712C757 734 752 776 777 808C811 852 884 863 984 807V851C887 902 801 895 728 844C679 810 642 799 604 810C525 833 478 890 389 923C245 976 127 939 40 862V756Z"
+      fill="url(#night-cyan)"
+    />
+
+    <path
+      d="M40 817C188 923 346 910 505 833C626 774 690 770 755 821C817 870 898 882 984 839V931C886 960 803 951 729 912C667 879 615 876 541 905C381 968 202 990 84 939C61 920 46 898 40 875V817Z"
+      fill="url(#night-blue)"
+    />
+
+    <path
+      d="M40 913C180 985 334 979 481 923C579 886 648 886 719 923C797 964 887 976 984 946V984H40V913Z"
+      fill="#082A6E"
+    />
+
+    <path
+      d="M40 950C196 1010 350 989 500 940C593 910 663 918 737 956C808 993 897 1000 984 970V984H40V950Z"
+      fill="#061A49"
+    />
+
+    <path
+      d="M774 662C830 650 875 675 895 718C909 748 905 774 927 790C941 800 960 805 984 806V838C912 869 842 862 798 831C754 800 730 758 741 714C748 686 758 670 774 662Z"
+      fill="#071B47"
+    />
+  </g>
+</svg>

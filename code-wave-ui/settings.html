@@ -1,0 +1,2431 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- Source alignment: Renderer: SettingsPage / General, Skill Providers, MCP, Models, Harness sections. -->
+  <title>设置 · Code Wave</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/pixel.css" />
+  <style>
+    /* Shared palette: assets/pixel.css */
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      font-family: var(--font-ui);
+      background: var(--bg);
+      color: var(--fg);
+      font-size: 14px;
+      line-height: 1.55;
+      -webkit-font-smoothing: auto;
+    }
+    button, input, textarea, select { font: inherit; color: inherit; }
+    a { color: inherit; text-decoration: none; }
+
+    /* ─── App shell ──────────────────────────────────────── */
+    .app {
+      position: relative;
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* ─── Settings sidebar ──────────────────────────────── */
+    .settings-sidebar {
+      width: 260px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      border-right: 1px solid var(--border);
+    }
+
+    .sidebar-header {
+      height: 64px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      padding: 0 16px;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px 7px 9px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--fg-2);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 150ms steps(2, end), color 150ms steps(2, end), border-color 150ms steps(2, end);
+    }
+    .back-btn:hover {
+      background: var(--surface-2);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+    .back-btn svg { width: 14px; height: 14px; }
+    .back-btn .brand-dot {
+      width: 22px; height: 22px;
+      background: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent-on);
+      font-weight: 700;
+      font-size: 11px;
+      letter-spacing: -0.02em;
+    }
+    .back-btn .brand-text {
+      font-weight: 600;
+      color: var(--fg);
+    }
+
+    .sidebar-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px 14px 16px;
+    }
+
+    .nav-group { margin-bottom: 18px; }
+
+    .nav-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--meta);
+      padding: 4px 10px 6px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 7px 10px;
+      border: none;
+      background: transparent;
+      color: var(--fg-2);
+      font-size: 13px;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+      transition: background 150ms steps(2, end), color 150ms steps(2, end);
+    }
+    .nav-item:hover {
+      background: var(--surface-2);
+      color: var(--fg);
+    }
+    .nav-item.active {
+      background: var(--accent-soft);
+      color: var(--fg);
+      font-weight: 600;
+      box-shadow: inset 3px 0 0 var(--accent);
+    }
+    .nav-item svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      color: currentColor;
+      opacity: 0.85;
+    }
+    .nav-item.is-project {
+      cursor: default;
+      color: var(--fg);
+      font-weight: 600;
+    }
+    .nav-item.is-project:hover { background: transparent; }
+    .nav-item.is-project .project-meta {
+      margin-left: auto;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--meta);
+      font-weight: 500;
+    }
+
+    .sidebar-config-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: calc(100% - 28px);
+      margin: 0 14px 12px;
+      padding: 8px 12px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--fg-2);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 150ms steps(2, end), color 150ms steps(2, end), border-color 150ms steps(2, end);
+    }
+    .sidebar-config-btn:hover {
+      background: var(--surface-2);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+    .sidebar-config-btn svg { width: 14px; height: 14px; }
+
+    .sidebar-footer {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border-soft);
+      font-size: 11px;
+      color: var(--meta);
+      text-align: center;
+    }
+
+    /* ─── Main ──────────────────────────────────────────── */
+    .main {
+      position: relative;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      background: var(--bg);
+    }
+
+    .topbar {
+      height: 64px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 0 32px;
+      background: var(--bg);
+    }
+    .topbar-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .topbar-title svg {
+      width: 18px;
+      height: 18px;
+      color: var(--accent);
+    }
+    .topbar-title h1 {
+      font-size: 16px;
+      font-weight: 600;
+      margin: 0;
+      color: var(--fg);
+    }
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid var(--border);
+      box-shadow: var(--bevel-raised);
+      background: var(--surface);
+      color: var(--fg-2);
+      cursor: pointer;
+      transition: background 150ms steps(2, end), color 150ms steps(2, end), border-color 150ms steps(2, end);
+    }
+    .icon-btn:hover {
+      background: var(--surface-2);
+      color: var(--accent);
+      border-color: var(--border-soft);
+    }
+    .icon-btn svg { width: 16px; height: 16px; }
+
+    /* ─── Content area ──────────────────────────────────── */
+    .content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 4px 32px 48px;
+    }
+    .content-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .panel { display: none; animation: panelIn 220ms steps(4, end) both; }
+    .panel.active { display: block; }
+    @keyframes panelIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .panel-header { padding: 12px 0 22px; margin-bottom: 24px; border-bottom: 1px solid var(--border-soft); }
+    .panel-header.with-actions {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .panel-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+      padding-top: 18px;
+    }
+    .panel-eyebrow {
+      font-family: var(--font-pixel);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+    .panel-title {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--fg);
+      margin: 0;
+    }
+    .panel-subtitle {
+      font-size: 13.5px;
+      color: var(--muted);
+      margin: 5px 0 0;
+      line-height: 1.6;
+    }
+
+    /* ─── Form building blocks ─────────────────────────── */
+    .form-card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      padding: 24px;
+      box-shadow: var(--shadow-raised);
+    }
+    .form-card + .form-card { margin-top: 16px; }
+    .form-card .card-subtitle {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--fg-2);
+      margin: 0 0 14px;
+    }
+
+    .form-section-title {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--meta);
+      margin: 0 0 4px;
+    }
+
+    .form-row {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      padding: 15px 2px;
+    }
+    .form-row + .form-row { border-top: 1px solid var(--border-soft); }
+    .form-row .row-text {
+      flex: 1;
+      min-width: 0;
+    }
+    .form-row .row-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--fg);
+    }
+    .form-row .row-hint {
+      font-size: 12px;
+      color: var(--meta);
+      margin-top: 3px;
+      line-height: 1.5;
+    }
+    .form-row .row-control {
+      flex-shrink: 0;
+      display: flex;
+      justify-content: flex-end;
+      min-width: 0;
+    }
+    .form-row .row-control .select { width: 240px; }
+
+    .input, textarea.input {
+      width: 100%;
+      padding: 9px 12px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--fg);
+      font-size: 13px;
+      outline: none;
+      transition: border-color 150ms steps(2, end), box-shadow 150ms steps(2, end);
+    }
+    .input::placeholder, textarea.input::placeholder { color: var(--meta); }
+    .input:focus, textarea.input:focus {
+      border-color: var(--accent);
+      box-shadow: var(--bevel-sunken);
+    }
+    .input.mono { font-family: var(--font-mono); font-size: 12.5px; }
+
+    /* ─── Pixel select（原生 select 的像素风替代；基础样式在 assets/pixel.css）─── */
+    .pixel-select-value { flex: 1 1 auto; }
+    .select .pixel-select-trigger {
+      width: 100%;
+      padding: 9px 12px;
+      font-size: 13px;
+      font-weight: 400;
+    }
+    /* 菜单展开期间挂起祖先 overflow:hidden，避免绝对定位弹层被裁剪 */
+    .provider-card:has(.pixel-select-trigger[aria-expanded="true"]),
+    .model-table:has(.pixel-select-trigger[aria-expanded="true"]) {
+      overflow: visible;
+    }
+
+    /* ─── Skill sources list ───────────────────────────── */
+    .skill-list {
+      display: flex;
+      flex-direction: column;
+    }
+    .skill-row {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 10px;
+      margin: 0 -10px;
+      cursor: pointer;
+      transition: background 150ms steps(2, end);
+    }
+    .skill-row:hover { background: var(--surface-2); }
+    .skill-row input {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    .skill-box {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--accent-on);
+      transition: background 150ms steps(2, end), border-color 150ms steps(2, end);
+    }
+    .skill-box svg {
+      width: 12px;
+      height: 12px;
+      opacity: 0;
+      transition: opacity 120ms steps(2, end);
+    }
+    .skill-row input:checked + .skill-box {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+    .skill-row input:checked + .skill-box svg {
+      opacity: 1;
+    }
+    .skill-row input:focus-visible + .skill-box {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    .skill-name {
+      flex: 1;
+      min-width: 0;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--fg-2);
+      letter-spacing: -0.005em;
+      transition: color 150ms steps(2, end), font-weight 150ms steps(2, end);
+    }
+    .skill-row input:checked ~ .skill-name {
+      color: var(--fg);
+      font-weight: 600;
+    }
+    .skill-path {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-soft);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--meta);
+      letter-spacing: 0;
+      transition: color 150ms steps(2, end), border-color 150ms steps(2, end), background 150ms steps(2, end);
+    }
+    .skill-row input:checked ~ .skill-path {
+      color: var(--accent);
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    /* ─── Action buttons ───────────────────────────────── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 16px;
+      border: 2px solid var(--border);
+      box-shadow: var(--bevel-raised);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 150ms steps(2, end), color 150ms steps(2, end), border-color 150ms steps(2, end), transform 150ms steps(3, end);
+    }
+    .btn svg { width: 14px; height: 14px; }
+    .btn:focus-visible,
+    .icon-btn:focus-visible,
+    .nav-item:focus-visible,
+    .back-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    .btn.primary {
+      background: var(--accent);
+      color: var(--accent-on);
+      border-color: var(--accent-active);
+    }
+    .btn.primary:hover { background: var(--accent-hover); }
+    .btn.primary:active { transform: translate(1px, 1px); box-shadow: none; }
+    .btn.ghost {
+      background: var(--surface);
+      color: var(--fg-2);
+      border-color: var(--border);
+    }
+    .btn.ghost:hover {
+      background: var(--surface-2);
+      color: var(--fg);
+      border-color: var(--border-soft);
+    }
+    .btn.soft {
+      background: var(--surface-2);
+      color: var(--fg-2);
+      border-color: var(--surface-2);
+    }
+    .btn.soft:hover { color: var(--accent); }
+    .btn.danger {
+      background: transparent;
+      color: var(--danger);
+      border-color: var(--danger);
+    }
+    .btn.danger:hover {
+      background: var(--danger-soft);
+    }
+
+    .panel-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 20px;
+    }
+
+    /* ─── MCP server row ───────────────────────────────── */
+    .mcp-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border-soft);
+    }
+    .mcp-row:last-child { border-bottom: none; }
+    .mcp-status {
+      width: 8px;
+      height: 8px;
+      flex-shrink: 0;
+      background: var(--success);
+      box-shadow: 0 0 0 3px var(--success-soft);
+    }
+    .mcp-name {
+      flex: 1;
+      min-width: 0;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--fg);
+      letter-spacing: -0.005em;
+    }
+    .mcp-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-soft);
+      color: var(--meta);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+    .mcp-row .switch { margin-left: auto; }
+
+    /* ─── MCP preset cards ─────────────────────────────── */
+    .card-section-title {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--meta);
+      margin: 0 0 2px;
+    }
+    .card-section-hint {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 0 0 14px;
+    }
+    .preset-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 0;
+      border-top: 1px solid var(--border-soft);
+    }
+    .preset-row:first-of-type { border-top: none; padding-top: 4px; }
+    .preset-icon {
+      width: 38px;
+      height: 38px;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--surface-2);
+      border: 1px solid var(--border-soft);
+      color: var(--accent);
+    }
+    .preset-icon svg { width: 19px; height: 19px; }
+    .preset-text { flex: 1; min-width: 0; }
+    .preset-name {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--fg);
+    }
+    .preset-status {
+      font-size: 12px;
+      color: var(--meta);
+      margin-top: 2px;
+    }
+    .preset-install { flex-shrink: 0; }
+
+    /* ─── Switch ───────────────────────────────────────── */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 38px;
+      height: 22px;
+      flex-shrink: 0;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .switch .slider {
+      position: absolute;
+      inset: 0;
+      background: var(--surface-2);
+      border: 2px solid var(--border);
+      cursor: pointer;
+      transition: background 120ms steps(2, end), border-color 120ms steps(2, end);
+    }
+    .switch .slider::before {
+      content: "";
+      position: absolute;
+      left: 1px;
+      top: 1px;
+      width: 16px;
+      height: 16px;
+      background: var(--muted);
+      transition: transform 120ms steps(2, end);
+    }
+    .switch:hover .slider { border-color: var(--muted); }
+    .switch input:checked + .slider {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+    .switch input:checked + .slider::before {
+      background: var(--accent);
+      transform: translateX(16px);
+    }
+    .switch input:focus-visible + .slider {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* ─── Models panel layout ──────────────────────────── */
+    .models-grid {
+      display: grid;
+      grid-template-columns: 1fr 360px;
+      gap: 18px;
+      align-items: start;
+    }
+    .models-col { display: flex; flex-direction: column; gap: 14px; }
+
+    .provider-card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      box-shadow: var(--shadow-raised);
+      overflow: hidden;
+    }
+    .provider-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border-soft);
+      background: var(--surface-2);
+    }
+    .provider-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+      margin-left: auto;
+    }
+    .provider-alias-input {
+      flex: 1;
+      min-width: 0;
+      border: 1px solid transparent;
+      background: transparent;
+      outline: none;
+      font-family: var(--font-ui);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--fg);
+      padding: 6px 10px;
+      transition: background 150ms steps(2, end), border-color 150ms steps(2, end);
+    }
+    .provider-alias-input::placeholder {
+      color: var(--meta);
+      font-weight: 500;
+    }
+    .provider-alias-input:hover { background: var(--surface); }
+    .provider-alias-input:focus {
+      background: var(--surface);
+      border-color: var(--accent);
+    }
+    .provider-type-select {
+      flex-shrink: 0;
+      min-width: 168px;
+    }
+    .provider-type-select .pixel-select-trigger {
+      width: 100%;
+      padding: 6px 12px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      color: var(--fg-2);
+    }
+    .provider-type-select .pixel-select-trigger:hover {
+      color: var(--accent);
+    }
+    .provider-type-select .pixel-select-item {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+    }
+    .provider-remove {
+      width: 26px;
+      height: 26px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: none;
+      background: transparent;
+      color: var(--meta);
+      cursor: pointer;
+      transition: background 150ms steps(2, end), color 150ms steps(2, end);
+    }
+    .provider-remove:hover {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+    .provider-remove svg { width: 13px; height: 13px; }
+
+    .provider-fetch {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px 5px 8px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--fg-2);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      outline: none;
+      transition: border-color 150ms steps(2, end), color 150ms steps(2, end), background 150ms steps(2, end);
+    }
+    .provider-fetch:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .provider-fetch svg { width: 12px; height: 12px; flex-shrink: 0; }
+    .provider-fetch.loading {
+      pointer-events: none;
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+    .provider-fetch.loading svg {
+      animation: cw-spin 1.2s steps(8) infinite;
+    }
+    .provider-fetch.has-data {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .provider-fetch.has-data:hover {
+      background: var(--accent-soft);
+    }
+    .provider-fetch.need-auth {
+      border-color: var(--danger);
+      color: var(--danger);
+      background: transparent;
+    }
+    .provider-fetch.need-auth:hover {
+      background: var(--danger-soft);
+    }
+
+    .provider-oauth-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px 5px 8px;
+      border: 2px solid var(--accent);
+      background: transparent;
+      color: var(--accent);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      cursor: pointer;
+      outline: none;
+      transition: background 150ms steps(2, end), color 150ms steps(2, end), border-color 150ms steps(2, end);
+    }
+    .provider-oauth-btn:hover {
+      background: var(--accent-soft);
+    }
+    .provider-oauth-btn svg { width: 12px; height: 12px; flex-shrink: 0; }
+    .provider-oauth-btn.is-authorized {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .provider-oauth-btn.is-authorized:hover {
+      background: var(--accent-soft);
+    }
+    @keyframes cw-spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .provider-body { padding: 14px; }
+    .provider-fields {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .field-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--meta);
+      margin-bottom: 6px;
+    }
+
+    .model-table {
+      border: 2px solid var(--border);
+      overflow: hidden;
+    }
+    .model-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.1fr) minmax(0, 0.8fr) minmax(0, 0.8fr) minmax(0, 0.7fr) auto 28px;
+      gap: 8px;
+      align-items: center;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border-soft);
+      position: relative;
+    }
+    .provider-card.has-fetched .model-row {
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.1fr) minmax(0, 0.8fr) minmax(0, 0.8fr) minmax(0, 0.7fr) auto 28px 28px;
+    }
+    .model-row:last-child { border-bottom: none; }
+    .model-row .cell-input {
+      width: 100%;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      outline: none;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--fg);
+      padding: 4px 6px;
+      min-width: 0;
+      transition: background 150ms steps(2, end);
+    }
+    .model-row .cell-input:hover { background: var(--surface-2); }
+    .model-row .cell-input:focus { background: var(--surface-2); outline: 2px solid var(--accent); outline-offset: -2px; }
+    .model-row .cell-input.num { text-align: right; }
+
+    .priority-select { width: 100%; }
+    .priority-select .pixel-select-trigger {
+      width: 100%;
+      padding: 4px 8px;
+      font-size: 12px;
+      font-weight: 400;
+    }
+
+    .use-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      width: 100%;
+      padding: 5px 8px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background 150ms steps(2, end), color 150ms steps(2, end), border-color 150ms steps(2, end);
+    }
+    .use-btn:hover {
+      background: var(--surface-2);
+      color: var(--fg-2);
+      border-color: var(--border-soft);
+    }
+    .use-btn.active {
+      background: var(--success);
+      border-color: var(--success);
+      color: var(--accent-on);
+    }
+    .use-btn .dot {
+      width: 6px;
+      height: 6px;
+      background: currentColor;
+      opacity: 0.4;
+    }
+    .use-btn.active .dot {
+      opacity: 1;
+      box-shadow: 0 0 0 2px var(--accent-on);
+    }
+
+    .model-remove {
+      width: 24px;
+      height: 24px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: none;
+      background: transparent;
+      color: var(--meta);
+      cursor: pointer;
+      transition: background 150ms steps(2, end), color 150ms steps(2, end);
+    }
+    .model-remove:hover {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+    .model-remove svg { width: 12px; height: 12px; }
+
+    .model-fetch {
+      width: 24px;
+      height: 24px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      border: none;
+      background: transparent;
+      color: var(--meta);
+      cursor: pointer;
+      position: relative;
+      transition: background 150ms steps(2, end), color 150ms steps(2, end);
+    }
+    .provider-card.has-fetched .model-fetch {
+      display: inline-flex;
+    }
+    .model-fetch:hover {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .model-fetch.open {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .model-fetch svg { width: 12px; height: 12px; }
+
+    .fetch-popover {
+      position: fixed;
+      min-width: 224px;
+      max-width: 320px;
+      max-height: 280px;
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+      border: 2px solid var(--border-strong);
+      box-shadow: var(--shadow-overlay);
+      z-index: 9999;
+      padding: 4px;
+      animation: popoverIn 140ms steps(4, end) both;
+    }
+    @keyframes popoverIn {
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fetch-popover-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 5px 8px 4px;
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--meta);
+    }
+    .fetch-popover-header .header-count {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0;
+    }
+    .fetch-popover-list {
+      overflow-y: auto;
+      max-height: 232px;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border) transparent;
+    }
+    .fetch-popover-list::-webkit-scrollbar { width: 10px; }
+    .fetch-popover-list::-webkit-scrollbar-thumb {
+      background: var(--border);
+    }
+    .fetch-popover-list::-webkit-scrollbar-thumb:hover { background: var(--meta); }
+    .fetch-popover-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--fg);
+      cursor: pointer;
+      transition: background 120ms steps(2, end), color 120ms steps(2, end);
+      user-select: none;
+    }
+    .fetch-popover-item:hover {
+      background: var(--surface-2);
+      color: var(--accent);
+    }
+    .fetch-popover-item .item-id {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .fetch-popover-item .item-badge {
+      font-family: var(--font-ui);
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--meta);
+      padding: 2px 6px;
+      background: var(--surface-2);
+    }
+    .fetch-popover-item:hover .item-badge {
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .fetch-popover-empty {
+      padding: 12px 10px;
+      font-size: 12px;
+      color: var(--meta);
+      text-align: center;
+    }
+
+    .add-model-btn {
+      width: 100%;
+      padding: 8px;
+      border: 2px dashed var(--border);
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      margin-top: 10px;
+      transition: background 150ms steps(2, end), color 150ms steps(2, end), border-color 150ms steps(2, end);
+    }
+    .add-model-btn:hover {
+      background: var(--surface-2);
+      color: var(--accent);
+      border-color: var(--accent);
+      border-style: solid;
+    }
+    .add-model-btn svg { width: 12px; height: 12px; vertical-align: -2px; margin-right: 4px; }
+
+    /* ─── Routing panel ────────────────────────────────── */
+    .routing-card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      box-shadow: var(--shadow-raised);
+      padding: 18px 18px 16px;
+      position: sticky;
+      top: 4px;
+    }
+    .routing-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--fg);
+      margin: 0 0 4px;
+    }
+    .routing-hint {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 0 0 14px;
+    }
+    .routing-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 0;
+      border-top: 1px solid var(--border-soft);
+    }
+    .routing-row:first-of-type { border-top: none; }
+    .routing-row .routing-label { min-width: 100px; overflow-wrap: anywhere; }
+    [data-od-id="parallel-limit"] { margin-top: 20px; }
+    [data-od-id="parallel-limit"] .routing-label { flex: 1; }
+    [data-od-id="parallel-limit"] .routing-select { max-width: 100px; }
+    .routing-label {
+      flex: 0 0 56px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--fg-2);
+    }
+    .routing-select {
+      flex: 1;
+      min-width: 0;
+    }
+    .routing-select .pixel-select-trigger {
+      width: 100%;
+      padding: 6px 10px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 400;
+    }
+
+    .routing-divider {
+      height: 1px;
+      background: var(--border-soft);
+      margin: 14px 0 12px;
+    }
+    .orchestrator {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .orchestrator-label {
+      flex: 1;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--fg);
+    }
+    .orchestrator-hint {
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.5;
+      margin-top: 3px;
+      font-weight: 400;
+    }
+
+    /* ─── Harness compression ──────────────────────────── */
+    .radio-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 0;
+    }
+    .radio-row + .radio-row { border-top: 1px solid var(--border-soft); }
+    .radio-row .row-label { flex: 0 0 200px; }
+    .radio-group {
+      display: inline-flex;
+      gap: 4px;
+      padding: 4px;
+      background: var(--surface-2);
+      border: 2px solid var(--border);
+    }
+    .radio-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border: 2px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 150ms steps(2, end), color 150ms steps(2, end);
+    }
+    .radio-pill:hover { color: var(--fg); }
+    .radio-pill.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+      box-shadow: inset 0 0 0 2px var(--accent);
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 0 6px;
+    }
+    .toggle-row .toggle-text {
+      flex: 1;
+    }
+    .toggle-row .toggle-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--fg);
+    }
+    .toggle-row .toggle-hint {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 3px;
+      line-height: 1.5;
+    }
+
+    /* ─── Scrollbar ────────────────────────────────────── */
+    .sidebar-scroll::-webkit-scrollbar,
+    .content::-webkit-scrollbar { width: 10px; }
+    .sidebar-scroll::-webkit-scrollbar-thumb,
+    .content::-webkit-scrollbar-thumb {
+      background: var(--border);
+    }
+    .sidebar-scroll::-webkit-scrollbar-thumb:hover,
+    .content::-webkit-scrollbar-thumb:hover { background: var(--meta); }
+
+    /* ─── Responsive ───────────────────────────────────── */
+    @media (max-width: 1100px) {
+      .models-grid { grid-template-columns: 1fr; }
+      .routing-card { position: static; }
+    }
+    @media (max-width: 920px) {
+      .settings-sidebar { width: 220px; }
+      .content { padding: 4px 20px 32px; }
+      .provider-fields { grid-template-columns: 1fr; }
+      .model-row,
+      .provider-card.has-fetched .model-row { grid-template-columns: 1fr 1fr; grid-auto-rows: auto; }
+      .model-row .cell-input.num,
+      .model-row .priority-select,
+      .model-row .use-btn,
+      .model-row .model-fetch,
+      .model-row .model-remove { grid-column: span 1; }
+    }
+    @media (max-width: 720px) {
+      .settings-sidebar { display: none; }
+    }
+      .settings-sidebar .nav-item{display:flex;align-items:center;gap:12px;font-size:14px;min-height:44px;border:0;border-left:3px solid transparent;box-shadow:none;color:var(--fg-2)}.settings-sidebar .nav-item.active{color:var(--accent);background:var(--accent-soft);border-left-color:var(--accent);box-shadow:none}.settings-sidebar .nav-item:hover{background:var(--surface-2)}.settings-sidebar .nav-item .px{width:18px;height:18px}.settings-sidebar .nav-label{color:var(--muted);font-size:12px;letter-spacing:1px}.main .panel-header{border:0;margin-bottom:8px;padding:8px 0 16px}.panel .panel-title{font-size:26px;letter-spacing:0;margin:8px 0}.panel-header .panel-eyebrow{display:flex;align-items:center;gap:12px}.panel-eyebrow:after,.form-section-title:after{content:'';height:4px;flex:1;border-block:1px solid var(--border)}.panel .form-section-title{display:flex;gap:16px;align-items:center;font-size:13px;color:var(--accent);letter-spacing:1px}.panel .form-card{padding:20px 24px;overflow:visible}.form-card .form-row{padding-block:20px;gap:24px}.panel .form-row:last-child{padding-bottom:8px}.form-card .row-control .pixel-select-trigger{min-width:148px;justify-content:space-between;padding:8px 12px}.form-card .pixel-select-menu{min-width:100%}.panel .row-hint{margin-top:4px}.proxy{display:flex;gap:12px;margin-top:16px}.proxy .input{padding:10px;flex:1;border:1px solid var(--border-strong);font:14px var(--font-mono);min-width:0}.panel .btn{font-size:13px;min-height:34px}.panel .skill-row{padding-block:12px}.panel .skill-row:hover{background:var(--surface-2)}.panel .switch .slider:before{box-shadow:var(--bevel-raised)}.form-card:focus-within{position:relative;z-index:3}.app .settings-sidebar .sidebar-footer{font:12px var(--font-mono);color:var(--muted)}.preview-choices{display:flex;gap:12px;margin-top:12px;flex-wrap:wrap}.preview-choices button[aria-pressed=true]{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}.preview-choices .px{width:16px}.preview-choices button{font:500 13px var(--font-ui)}@media(max-width:1000px){.app .content{padding:20px}.form-card .form-row{flex-wrap:wrap}.app .models-grid{grid-template-columns:minmax(0,1fr)}}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- ─── Settings sidebar ─────────────────────────────── -->
+    <aside class="settings-sidebar" data-od-id="settings-sidebar">
+      <div class="sidebar-header" data-od-id="settings-sidebar-header">
+        <a href="index.html" class="back-btn" aria-label="返回聊天" title="返回聊天"><svg aria-hidden="true" viewBox="0 0 16 16" class="px"><path fill-rule="evenodd" d="M7 2h2v2H7v2H5v1h10v2H5v1h2v2h2v2H7v-2H5v-2H3V9H1V7h2V6h2V4h2z"/></svg><img class="wave-logo" src="assets/icons/wave-type.svg" alt="Code Wave"></a>
+      </div>
+
+      <div class="sidebar-scroll" data-od-id="settings-sidebar-body">
+        <div class="nav-group" data-od-id="nav-settings">
+          <div class="nav-label">设置</div>
+          <button class="nav-item active" data-tab="general" data-od-id="tab-general" type="button">
+            <svg aria-hidden="true" viewBox="0 0 16 16" class="px"><path fill-rule="evenodd" d="M6 0h4v2h2v1h2v3h2v4h-2v3h-2v1h-2v2H6v-2H4v-1H2v-3H0V6h2V3h2V2h2zM6 5v1H5v4h1v1h4v-1h1V6h-1V5z"/></svg>
+            <span>通用</span>
+          </button>
+          <button class="nav-item" data-tab="skills" data-od-id="tab-skills" type="button">
+            <svg aria-hidden="true" viewBox="0 0 16 16" class="px"><path fill-rule="evenodd" d="M1 1h6v6H1zM9 1h6v6H9zM1 9h6v6H1zM10 9h4v1h1v4h-1v1h-4v-1H9v-4h1z"/></svg>
+            <span>Skill 来源</span>
+          </button>
+          <button class="nav-item" data-tab="mcp" data-od-id="tab-mcp" type="button">
+            <svg aria-hidden="true" viewBox="0 0 16 16" class="px"><path fill-rule="evenodd" d="M1 2h2v2h2v2h2v4H5v2H3v2H1v-4h2V8h2V6H3V5H1zM8 12h7v2H8z"/></svg>
+            <span>MCP 服务器</span>
+          </button>
+          <button class="nav-item" data-tab="models" data-od-id="tab-models" type="button">
+            <svg aria-hidden="true" viewBox="0 0 16 16" class="px"><path fill-rule="evenodd" d="M7 0h2v3h4v2h2v3h1v4h-2v2H2v-2H0V8h1V5h2V3h4zM3 6v5h10V6zM5 7h2v3H5zM9 7h2v3H9z"/></svg>
+            <span>模型</span>
+          </button>
+          <button class="nav-item" data-tab="harness" data-od-id="tab-harness" type="button">
+            <svg aria-hidden="true" viewBox="0 0 16 16" class="px"><path fill-rule="evenodd" d="M1 2h3v3H1zM6 2h9v3H6zM1 7h3v3H1zM6 7h9v3H6zM1 12h3v3H1zM6 12h9v3H6z"/></svg>
+            <span>Harness 定制</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="side-art"><img class="beacon" src="assets/icons/night.svg" width="240" height="112" alt=""></div>
+      <div class="sidebar-footer" data-od-id="settings-sidebar-footer"><a href="components.html" style="color:var(--muted)">组件场景 ↗</a></div>
+    </aside>
+
+    <!-- ─── Main ───────────────────────────────────────── -->
+    <main class="main" data-od-id="main">
+      <header class="topbar" data-od-id="topbar">
+        <div class="topbar-title" data-od-id="topbar-title">
+          <svg id="topbarIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <h1 id="topbarTitle">设置</h1>
+        </div>
+        <div class="topbar-actions" data-od-id="topbar-actions">
+        </div>
+      </header>
+
+      <div class="content" data-od-id="settings-content">
+        <div class="content-inner">
+
+          <!-- ═══ Panel: 通用 ═══════════════════════════════ -->
+          <section class="panel active" id="panel-general" data-panel="general" data-od-id="panel-general">
+            <div class="panel-header" data-od-id="general-header">
+              <div class="panel-eyebrow">SETTINGS</div>
+              <h2 class="panel-title">通用</h2>
+              <p class="panel-subtitle">设置界面语言、主题和网络代理。</p>
+            </div>
+
+            <div class="form-card" data-od-id="general-form">
+              <div class="form-section-title">外观</div>
+              <div class="form-row" data-od-id="general-language">
+                <div class="row-text">
+                  <div class="row-label">语言</div>
+                  <div class="row-hint">界面显示语言</div>
+                </div>
+                <div class="row-control">
+                  <div class="pixel-select select" data-od-id="language-select">
+                    <button type="button" class="pixel-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="语言" data-selected="中文">
+                      <span class="pixel-select-value">中文</span>
+                      <svg class="pixel-select-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="butt" stroke-linejoin="miter"><path d="M6 9 12 15 18 9"/></svg>
+                    </button>
+                    <div class="pixel-select-menu" role="listbox">
+                      <button type="button" class="pixel-select-item is-active" role="option" aria-selected="true" data-value="中文">中文</button>
+                      <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="English">English</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="form-row" data-od-id="general-theme">
+                <div class="row-text">
+                  <div class="row-label">主题</div>
+                  <div class="row-hint">切换应用外观，或跟随系统自动匹配。</div>
+                </div>
+                <div class="row-control">
+                  <div class="pixel-select select" id="themeSelect" data-od-id="theme-select">
+                    <button type="button" class="pixel-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="主题" data-selected="system">
+                      <span class="pixel-select-value">跟随系统</span>
+                      <svg class="pixel-select-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="butt" stroke-linejoin="miter"><path d="M6 9 12 15 18 9"/></svg>
+                    </button>
+                    <div class="pixel-select-menu" role="listbox">
+                      <button type="button" class="pixel-select-item is-active" role="option" aria-selected="true" data-value="system">跟随系统</button>
+                      <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="light">白天</button>
+                      <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="dark">黑夜</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          <div class="form-card">
+              <label for="proxyHost" class="form-section-title">添加代理</label>
+              <p class="row-hint">模型、MCP、命令工具和渲染层使用此代理。留空时直连，内置浏览器跟随系统代理。重启应用后生效。</p>
+              <div class="proxy"><input class="input" id="proxyHost" placeholder="http://127.0.0.1:7890" oninput="this.nextElementSibling.textContent='保存'"><button class="key primary" onclick="this.textContent='已保存'">保存</button></div>
+            </div>
+          </section>
+
+          <!-- ═══ Panel: Skill 来源 ═════════════════════════ -->
+          <section class="panel" id="panel-skills" data-panel="skills" data-od-id="panel-skills">
+            <div class="panel-header" data-od-id="skills-header">
+              <div class="panel-eyebrow">SETTINGS</div>
+              <h2 class="panel-title">第三方 Skill 来源</h2>
+              <p class="panel-subtitle">选择 Code Wave 在本机扫描的第三方 Skill 与 Agent 目录。</p>
+            </div>
+
+            <div class="form-card" data-od-id="skills-form">
+              <div class="skill-list" data-od-id="skill-list">
+                <label class="skill-row" data-od-id="skill-claude-code">
+                  <input type="checkbox" />
+                  <span class="skill-box"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 12h3v3H3z M6 15h3v3H6z M9 18h3v3H9z M12 15h3v3h-3z M15 12h3v3h-3z M18 9h3v3h-3z M18 6h3v3h-3z"/></svg></span>
+                  <span class="skill-name">Claude Code</span>
+                  <span class="skill-path">~/.claude</span>
+                </label>
+                <label class="skill-row" data-od-id="skill-codex">
+                  <input type="checkbox" />
+                  <span class="skill-box"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 12h3v3H3z M6 15h3v3H6z M9 18h3v3H9z M12 15h3v3h-3z M15 12h3v3h-3z M18 9h3v3h-3z M18 6h3v3h-3z"/></svg></span>
+                  <span class="skill-name">OpenAI Codex</span>
+                  <span class="skill-path">~/.codex</span>
+                </label>
+                <label class="skill-row" data-od-id="skill-cursor">
+                  <input type="checkbox" />
+                  <span class="skill-box"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 12h3v3H3z M6 15h3v3H6z M9 18h3v3H9z M12 15h3v3h-3z M15 12h3v3h-3z M18 9h3v3h-3z M18 6h3v3h-3z"/></svg></span>
+                  <span class="skill-name">Cursor</span>
+                </label>
+                <label class="skill-row" data-od-id="skill-gemini">
+                  <input type="checkbox" />
+                  <span class="skill-box"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 12h3v3H3z M6 15h3v3H6z M9 18h3v3H9z M12 15h3v3h-3z M15 12h3v3h-3z M18 9h3v3h-3z M18 6h3v3h-3z"/></svg></span>
+                  <span class="skill-name">Gemini CLI</span>
+                </label>
+                <label class="skill-row" data-od-id="skill-cline">
+                  <input type="checkbox" />
+                  <span class="skill-box"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 12h3v3H3z M6 15h3v3H6z M9 18h3v3H9z M12 15h3v3h-3z M15 12h3v3h-3z M18 9h3v3h-3z M18 6h3v3h-3z"/></svg></span>
+                  <span class="skill-name">Cline</span>
+                </label>
+                <label class="skill-row" data-od-id="skill-windsurf">
+                  <input type="checkbox" />
+                  <span class="skill-box"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 12h3v3H3z M6 15h3v3H6z M9 18h3v3H9z M12 15h3v3h-3z M15 12h3v3h-3z M18 9h3v3h-3z M18 6h3v3h-3z"/></svg></span>
+                  <span class="skill-name">Windsurf</span>
+                </label>
+                <label class="skill-row" data-od-id="skill-vscode">
+                  <input type="checkbox" />
+                  <span class="skill-box"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 12h3v3H3z M6 15h3v3H6z M9 18h3v3H9z M12 15h3v3h-3z M15 12h3v3h-3z M18 9h3v3h-3z M18 6h3v3h-3z"/></svg></span>
+                  <span class="skill-name">VS Code</span>
+                  <span class="skill-path">GitHub Copilot 等</span>
+                </label>
+                <label class="skill-row" data-od-id="skill-github">
+                  <input type="checkbox" />
+                  <span class="skill-box"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 12h3v3H3z M6 15h3v3H6z M9 18h3v3H9z M12 15h3v3h-3z M15 12h3v3h-3z M18 9h3v3h-3z M18 6h3v3h-3z"/></svg></span>
+                  <span class="skill-name">GitHub</span>
+                </label>
+                <label class="skill-row" data-od-id="skill-opencode">
+                  <input type="checkbox" />
+                  <span class="skill-box"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 12h3v3H3z M6 15h3v3H6z M9 18h3v3H9z M12 15h3v3h-3z M15 12h3v3h-3z M18 9h3v3h-3z M18 6h3v3h-3z"/></svg></span>
+                  <span class="skill-name">OpenCode</span>
+                </label>
+                <label class="skill-row" data-od-id="skill-claude-plugins">
+                  <input type="checkbox" />
+                  <span class="skill-box"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 12h3v3H3z M6 15h3v3H6z M9 18h3v3H9z M12 15h3v3h-3z M15 12h3v3h-3z M18 9h3v3h-3z M18 6h3v3h-3z"/></svg></span>
+                  <span class="skill-name">Claude Plugins</span>
+                  <span class="skill-path">marketplace</span>
+                </label>
+                <label class="skill-row" data-od-id="skill-agents-dir">
+                  <input type="checkbox" />
+                  <span class="skill-box"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 12h3v3H3z M6 15h3v3H6z M9 18h3v3H9z M12 15h3v3h-3z M15 12h3v3h-3z M18 9h3v3h-3z M18 6h3v3h-3z"/></svg></span>
+                  <span class="skill-name">Agents 目录</span>
+                  <span class="skill-path">~/.agents</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="panel-footer" data-od-id="skills-footer">
+              <button class="btn primary" data-od-id="restart-codewave" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M3 21v-5h5"/></svg>
+                重启 code-wave
+              </button>
+            </div>
+          </section>
+
+          <!-- ═══ Panel: MCP 服务器 ═════════════════════════ -->
+          <section class="panel" id="panel-mcp" data-panel="mcp" data-od-id="panel-mcp">
+            <div class="panel-header" data-od-id="mcp-header">
+              <div class="panel-eyebrow">SETTINGS</div>
+              <h2 class="panel-title">MCP 服务器</h2>
+              <p class="panel-subtitle">管理 ~/.codewave/mcp.json 中配置的 MCP 服务器。修改后需重启 Code Wave 生效。</p>
+            </div>
+
+            <div class="form-card" data-od-id="mcp-browser-presets">
+              <div class="card-section-title">浏览器调试预设</div>
+              <div class="card-section-hint">共享预览会话：未启动</div>
+              <div class="preset-row" data-od-id="preset-chrome-devtools">
+                <span class="preset-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/></svg></span>
+                <div class="preset-text">
+                  <div class="preset-name">Chrome DevTools MCP</div>
+                  <div class="preset-status">未安装</div>
+                </div>
+                <button class="btn ghost preset-install" type="button" data-od-id="install-chrome-devtools">安装</button>
+              </div>
+              <div class="preset-row" data-od-id="preset-playwright">
+                <span class="preset-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"/></svg></span>
+                <div class="preset-text">
+                  <div class="preset-name">Playwright MCP</div>
+                  <div class="preset-status">未安装</div>
+                </div>
+                <button class="btn ghost preset-install" type="button" data-od-id="install-playwright">安装</button>
+              </div>
+            </div>
+
+            <div class="form-card" data-od-id="mcp-list">
+              <div class="mcp-row" data-od-id="mcp-yapi">
+                <span class="mcp-status"></span>
+                <span class="mcp-name">yapi-get-interface-mcp</span>
+                <span class="mcp-tag">stdio</span>
+                <label class="switch" data-od-id="mcp-switch-yapi">
+                  <input type="checkbox" checked />
+                  <span class="slider"></span>
+                </label>
+              </div>
+              <div class="mcp-row" data-od-id="mcp-pencil">
+                <span class="mcp-status"></span>
+                <span class="mcp-name">pencil</span>
+                <span class="mcp-tag">stdio</span>
+                <label class="switch" data-od-id="mcp-switch-pencil">
+                  <input type="checkbox" checked />
+                  <span class="slider"></span>
+                </label>
+              </div>
+              <div class="mcp-row" data-od-id="mcp-zai">
+                <span class="mcp-status"></span>
+                <span class="mcp-name">zai-mcp-server</span>
+                <span class="mcp-tag">stdio</span>
+                <label class="switch" data-od-id="mcp-switch-zai">
+                  <input type="checkbox" checked />
+                  <span class="slider"></span>
+                </label>
+              </div>
+            </div>
+          </section>
+
+          <!-- ═══ Panel: 模型 ═══════════════════════════════ -->
+          <section class="panel" id="panel-models" data-panel="models" data-od-id="panel-models">
+            <div class="panel-header with-actions" data-od-id="models-header">
+              <div>
+                <div class="panel-eyebrow">SETTINGS</div>
+                <h2 class="panel-title">模型</h2>
+                <p class="panel-subtitle">配置提供商、可用模型清单与角色路由策略。</p>
+              </div>
+              <div class="panel-actions" data-od-id="models-actions">
+                <button class="btn primary" data-od-id="save-models" type="button">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                  保存
+                </button>
+              </div>
+            </div>
+
+            <div class="models-grid" data-od-id="models-grid">
+              <div class="models-col" data-od-id="models-col-left">
+
+                <!-- Provider: 火山 -->
+                <div class="provider-card" data-od-id="provider-huoshan">
+                  <div class="provider-head">
+                    <input class="provider-alias-input" value="火山" placeholder="供应商名称（留空则使用类型名）" data-od-id="provider-alias-huoshan" />
+                    <div class="provider-actions">
+                      <div class="pixel-select provider-type-select" data-od-id="provider-type-huoshan">
+                        <button type="button" class="pixel-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="供应商类型" data-selected="OpenAI-compatible">
+                          <span class="pixel-select-value">OpenAI-compatible</span>
+                          <svg class="pixel-select-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="butt" stroke-linejoin="miter"><path d="M6 9 12 15 18 9"/></svg>
+                        </button>
+                        <div class="pixel-select-menu" role="listbox">
+                          <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="Alibaba Coding Plan">Alibaba Coding Plan</button>
+                          <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="Anthropic">Anthropic</button>
+                          <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="DeepSeek">DeepSeek</button>
+                          <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="Google">Google</button>
+                          <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="Kimi Code">Kimi Code</button>
+                          <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="MiniMax (China)">MiniMax (China)</button>
+                          <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="OpenCode Go">OpenCode Go</button>
+                          <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="OpenAI">OpenAI</button>
+                          <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="ChatGPT Codex (订阅)">ChatGPT Codex (订阅)</button>
+                          <button type="button" class="pixel-select-item is-active" role="option" aria-selected="true" data-value="OpenAI-compatible">OpenAI-compatible</button>
+                          <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="OpenRouter">OpenRouter</button>
+                          <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="xAI">xAI</button>
+                          <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="Xiaomi Token Plan (China)">Xiaomi Token Plan (China)</button>
+                          <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="Zhipu Coding Plan">Zhipu Coding Plan</button>
+                        </div>
+                      </div>
+                      <button class="provider-fetch" data-od-id="provider-fetch-huoshan" title="自动获取模型" aria-label="自动获取模型" type="button">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M3 21v-5h5"/></svg>
+                        <span>自动获取</span>
+                      </button>
+                      <button class="provider-remove" data-od-id="provider-remove-huoshan" title="移除" aria-label="移除" type="button">
+                        <svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 3h3v3H3z M6 6h3v3H6z M9 9h3v3H9z M12 12h3v3h-3z M15 15h3v3h-3z M18 18h3v3h-3z M18 3h3v3h-3z M15 6h3v3h-3z M6 15h3v3H6z M3 18h3v3H3z"/></svg>
+                      </button>
+                    </div>
+                  </div>
+                  <div class="provider-body">
+                    <div class="provider-fields">
+                      <div>
+                        <label class="field-label">Base URL</label>
+                        <input class="input mono" value="https://ark.cn-beijing.volces.com/api/v3" data-od-id="huoshan-base-url" />
+                      </div>
+                      <div>
+                        <label class="field-label">API 密钥</label>
+                        <input class="input mono" type="password" placeholder="留空以保留已存储的密钥" data-od-id="huoshan-api-key" />
+                      </div>
+                    </div>
+
+                    <div class="model-table" data-od-id="huoshan-models">
+                      <div class="model-row" data-od-id="huoshan-row-1">
+                        <input class="cell-input" value="deepseek-v4-pro" />
+                        <input class="cell-input" value="deepseek-v4-pro" />
+                        <input class="cell-input num" value="1000000" />
+                        <div class="pixel-select priority-select">
+                          <button type="button" class="pixel-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="优先级" data-selected="最高">
+                            <span class="pixel-select-value">最高</span>
+                            <svg class="pixel-select-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="butt" stroke-linejoin="miter"><path d="M6 9 12 15 18 9"/></svg>
+                          </button>
+                          <div class="pixel-select-menu" role="listbox">
+                            <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="关闭">关闭</button>
+                            <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="最小">最小</button>
+                            <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="低">低</button>
+                            <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="中">中</button>
+                            <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="高">高</button>
+                            <button type="button" class="pixel-select-item is-active" role="option" aria-selected="true" data-value="最高">最高</button>
+                          </div>
+                        </div>
+                        <label class="check-hint" style="display:inline-flex; align-items:center; gap:4px;"><input type="checkbox" />视觉</label>
+                        <button class="use-btn active" type="button"><span class="dot"></span>当前使用</button>
+                        <button class="model-fetch" type="button" aria-label="从自动获取列表选择" title="从自动获取列表选择">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+                        </button>
+                        <button class="model-remove" type="button" aria-label="移除模型">
+                          <svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 3h3v3H3z M6 6h3v3H6z M9 9h3v3H9z M12 12h3v3h-3z M15 15h3v3h-3z M18 18h3v3h-3z M18 3h3v3h-3z M15 6h3v3h-3z M6 15h3v3H6z M3 18h3v3H3z"/></svg>
+                        </button>
+                      </div>
+                      <div class="model-row" data-od-id="huoshan-row-2">
+                        <input class="cell-input" value="deepseek-v4-flash" />
+                        <input class="cell-input" value="deepseek-v4-flash" />
+                        <input class="cell-input num" value="1000000" />
+                        <div class="pixel-select priority-select">
+                          <button type="button" class="pixel-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="优先级" data-selected="高">
+                            <span class="pixel-select-value">高</span>
+                            <svg class="pixel-select-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="butt" stroke-linejoin="miter"><path d="M6 9 12 15 18 9"/></svg>
+                          </button>
+                          <div class="pixel-select-menu" role="listbox">
+                            <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="关闭">关闭</button>
+                            <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="最小">最小</button>
+                            <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="低">低</button>
+                            <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="中">中</button>
+                            <button type="button" class="pixel-select-item is-active" role="option" aria-selected="true" data-value="高">高</button>
+                            <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="最高">最高</button>
+                          </div>
+                        </div>
+                        <label class="check-hint" style="display:inline-flex; align-items:center; gap:4px;"><input type="checkbox" />视觉</label>
+                        <button class="use-btn" type="button"><span class="dot"></span>当前使用</button>
+                        <button class="model-fetch" type="button" aria-label="从自动获取列表选择" title="从自动获取列表选择">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+                        </button>
+                        <button class="model-remove" type="button" aria-label="移除模型">
+                          <svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 3h3v3H3z M6 6h3v3H6z M9 9h3v3H9z M12 12h3v3h-3z M15 15h3v3h-3z M18 18h3v3h-3z M18 3h3v3h-3z M15 6h3v3h-3z M6 15h3v3H6z M3 18h3v3H3z"/></svg>
+                        </button>
+                      </div>
+                      <div class="model-row" data-od-id="huoshan-row-3">
+                        <input class="cell-input" value="glm-latest" />
+                        <input class="cell-input" value="glm-latest" />
+                        <input class="cell-input num" value="200000" />
+                        <div class="pixel-select priority-select">
+                          <button type="button" class="pixel-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="优先级" data-selected="中">
+                            <span class="pixel-select-value">中</span>
+                            <svg class="pixel-select-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="butt" stroke-linejoin="miter"><path d="M6 9 12 15 18 9"/></svg>
+                          </button>
+                          <div class="pixel-select-menu" role="listbox">
+                            <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="关闭">关闭</button>
+                            <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="最小">最小</button>
+                            <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="低">低</button>
+                            <button type="button" class="pixel-select-item is-active" role="option" aria-selected="true" data-value="中">中</button>
+                            <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="高">高</button>
+                            <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="最高">最高</button>
+                          </div>
+                        </div>
+                        <label class="check-hint" style="display:inline-flex; align-items:center; gap:4px;"><input type="checkbox" />视觉</label>
+                        <button class="use-btn" type="button"><span class="dot"></span>当前使用</button>
+                        <button class="model-fetch" type="button" aria-label="从自动获取列表选择" title="从自动获取列表选择">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+                        </button>
+                        <button class="model-remove" type="button" aria-label="移除模型">
+                          <svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 3h3v3H3z M6 6h3v3H6z M9 9h3v3H9z M12 12h3v3h-3z M15 15h3v3h-3z M18 18h3v3h-3z M18 3h3v3h-3z M15 6h3v3h-3z M6 15h3v3H6z M3 18h3v3H3z"/></svg>
+                        </button>
+                      </div>
+                      <div class="model-row" data-od-id="huoshan-row-4">
+                        <input class="cell-input" value="minimax-m3" />
+                        <input class="cell-input" value="minimax-m3" />
+                        <input class="cell-input num" value="1000000" />
+                        <div class="pixel-select priority-select">
+                          <button type="button" class="pixel-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="优先级" data-selected="高">
+                            <span class="pixel-select-value">高</span>
+                            <svg class="pixel-select-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="butt" stroke-linejoin="miter"><path d="M6 9 12 15 18 9"/></svg>
+                          </button>
+                          <div class="pixel-select-menu" role="listbox">
+                            <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="关闭">关闭</button>
+                            <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="最小">最小</button>
+                            <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="低">低</button>
+                            <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="中">中</button>
+                            <button type="button" class="pixel-select-item is-active" role="option" aria-selected="true" data-value="高">高</button>
+                            <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="最高">最高</button>
+                          </div>
+                        </div>
+                        <label class="check-hint" style="display:inline-flex; align-items:center; gap:4px;"><input type="checkbox" />视觉</label>
+                        <button class="use-btn" type="button"><span class="dot"></span>当前使用</button>
+                        <button class="model-fetch" type="button" aria-label="从自动获取列表选择" title="从自动获取列表选择">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+                        </button>
+                        <button class="model-remove" type="button" aria-label="移除模型">
+                          <svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 3h3v3H3z M6 6h3v3H6z M9 9h3v3H9z M12 12h3v3h-3z M15 15h3v3h-3z M18 18h3v3h-3z M18 3h3v3h-3z M15 6h3v3h-3z M6 15h3v3H6z M3 18h3v3H3z"/></svg>
+                        </button>
+                      </div>
+                    </div>
+
+                    <button class="add-model-btn" type="button" data-od-id="huoshan-add-model">
+                      <svg viewBox="0 0 24 24"><path fill="currentColor" d="M9 3h3v3H9z M9 6h3v3H9z M9 9h3v3H9z M9 12h3v3H9z M9 15h3v3H9z M9 18h3v3H9z M3 9h3v3H3z M6 9h3v3H6z M12 9h3v3h-3z M15 9h3v3h-3z M18 9h3v3h-3z"/></svg>
+                      添加模型
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Provider: opencode go -->
+                <div class="provider-card" data-od-id="provider-opencode">
+                  <div class="provider-head">
+                    <input class="provider-alias-input" value="opencode go" placeholder="供应商名称（留空则使用类型名）" data-od-id="provider-alias-opencode" />
+                    <div class="provider-actions">
+                      <div class="pixel-select provider-type-select" data-od-id="provider-type-opencode">
+                        <button type="button" class="pixel-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="供应商类型" data-selected="OpenCode Go">
+                          <span class="pixel-select-value">OpenCode Go</span>
+                          <svg class="pixel-select-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="butt" stroke-linejoin="miter"><path d="M6 9 12 15 18 9"/></svg>
+                        </button>
+                        <div class="pixel-select-menu" role="listbox">
+                          <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="Alibaba Coding Plan">Alibaba Coding Plan</button>
+                          <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="Anthropic">Anthropic</button>
+                          <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="DeepSeek">DeepSeek</button>
+                          <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="Google">Google</button>
+                          <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="Kimi Code">Kimi Code</button>
+                          <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="MiniMax (China)">MiniMax (China)</button>
+                          <button type="button" class="pixel-select-item is-active" role="option" aria-selected="true" data-value="OpenCode Go">OpenCode Go</button>
+                          <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="OpenAI">OpenAI</button>
+                          <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="ChatGPT Codex (订阅)">ChatGPT Codex (订阅)</button>
+                          <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="OpenAI-compatible">OpenAI-compatible</button>
+                          <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="OpenRouter">OpenRouter</button>
+                          <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="xAI">xAI</button>
+                          <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="Xiaomi Token Plan (China)">Xiaomi Token Plan (China)</button>
+                          <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="Zhipu Coding Plan">Zhipu Coding Plan</button>
+                        </div>
+                      </div>
+                      <button class="provider-fetch" data-od-id="provider-fetch-opencode" title="自动获取模型" aria-label="自动获取模型" type="button">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M3 21v-5h5"/></svg>
+                        <span>自动获取</span>
+                      </button>
+                      <button class="provider-remove" data-od-id="provider-remove-opencode" title="移除" aria-label="移除" type="button">
+                        <svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 3h3v3H3z M6 6h3v3H6z M9 9h3v3H9z M12 12h3v3h-3z M15 15h3v3h-3z M18 18h3v3h-3z M18 3h3v3h-3z M15 6h3v3h-3z M6 15h3v3H6z M3 18h3v3H3z"/></svg>
+                      </button>
+                    </div>
+                  </div>
+                  <div class="provider-body">
+                    <div class="provider-fields">
+                      <div>
+                        <label class="field-label">Base URL</label>
+                        <input class="input mono" value="https://opencode.ai/zen/go/v1" data-od-id="opencode-base-url" />
+                      </div>
+                      <div>
+                        <label class="field-label">API 密钥</label>
+                        <input class="input mono" type="password" placeholder="留空以保留已存储的密钥" data-od-id="opencode-api-key" />
+                      </div>
+                    </div>
+
+                    <div class="model-table" data-od-id="opencode-models">
+                      <div class="model-row" data-od-id="opencode-row-1">
+                        <input class="cell-input" value="deepseek-v4-pro" />
+                        <input class="cell-input" value="deepseek-v4-pro" />
+                        <input class="cell-input num" value="1000000" />
+                        <div class="pixel-select priority-select">
+                          <button type="button" class="pixel-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="优先级" data-selected="最高">
+                            <span class="pixel-select-value">最高</span>
+                            <svg class="pixel-select-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="butt" stroke-linejoin="miter"><path d="M6 9 12 15 18 9"/></svg>
+                          </button>
+                          <div class="pixel-select-menu" role="listbox">
+                            <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="关闭">关闭</button>
+                            <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="最小">最小</button>
+                            <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="低">低</button>
+                            <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="中">中</button>
+                            <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="高">高</button>
+                            <button type="button" class="pixel-select-item is-active" role="option" aria-selected="true" data-value="最高">最高</button>
+                          </div>
+                        </div>
+                        <label class="check-hint" style="display:inline-flex; align-items:center; gap:4px;"><input type="checkbox" />视觉</label>
+                        <button class="use-btn" type="button"><span class="dot"></span>当前使用</button>
+                        <button class="model-fetch" type="button" aria-label="从自动获取列表选择" title="从自动获取列表选择">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+                        </button>
+                        <button class="model-remove" type="button" aria-label="移除模型">
+                          <svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 3h3v3H3z M6 6h3v3H6z M9 9h3v3H9z M12 12h3v3h-3z M15 15h3v3h-3z M18 18h3v3h-3z M18 3h3v3h-3z M15 6h3v3h-3z M6 15h3v3H6z M3 18h3v3H3z"/></svg>
+                        </button>
+                      </div>
+                      <div class="model-row" data-od-id="opencode-row-2">
+                        <input class="cell-input" value="qwen3.7-plus" />
+                        <input class="cell-input" value="qwen3.7-plus" />
+                        <input class="cell-input num" value="1000000" />
+                        <div class="pixel-select priority-select">
+                          <button type="button" class="pixel-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="优先级" data-selected="高">
+                            <span class="pixel-select-value">高</span>
+                            <svg class="pixel-select-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="butt" stroke-linejoin="miter"><path d="M6 9 12 15 18 9"/></svg>
+                          </button>
+                          <div class="pixel-select-menu" role="listbox">
+                            <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="关闭">关闭</button>
+                            <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="最小">最小</button>
+                            <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="低">低</button>
+                            <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="中">中</button>
+                            <button type="button" class="pixel-select-item is-active" role="option" aria-selected="true" data-value="高">高</button>
+                            <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="最高">最高</button>
+                          </div>
+                        </div>
+                        <label class="check-hint" style="display:inline-flex; align-items:center; gap:4px;"><input type="checkbox" />视觉</label>
+                        <button class="use-btn" type="button"><span class="dot"></span>当前使用</button>
+                        <button class="model-fetch" type="button" aria-label="从自动获取列表选择" title="从自动获取列表选择">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+                        </button>
+                        <button class="model-remove" type="button" aria-label="移除模型">
+                          <svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 3h3v3H3z M6 6h3v3H6z M9 9h3v3H9z M12 12h3v3h-3z M15 15h3v3h-3z M18 18h3v3h-3z M18 3h3v3h-3z M15 6h3v3h-3z M6 15h3v3H6z M3 18h3v3H3z"/></svg>
+                        </button>
+                      </div>
+                    </div>
+
+                    <button class="add-model-btn" type="button" data-od-id="opencode-add-model">
+                      <svg viewBox="0 0 24 24"><path fill="currentColor" d="M9 3h3v3H9z M9 6h3v3H9z M9 9h3v3H9z M9 12h3v3H9z M9 15h3v3H9z M9 18h3v3H9z M3 9h3v3H3z M6 9h3v3H6z M12 9h3v3h-3z M15 9h3v3h-3z M18 9h3v3h-3z"/></svg>
+                      添加模型
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Provider: ChatGPT Codex (OAuth 订阅) -->
+                <div class="provider-card" data-od-id="provider-chatgpt">
+                  <div class="provider-head">
+                    <input class="provider-alias-input" value="ChatGPT Codex" placeholder="供应商名称（留空则使用类型名）" data-od-id="provider-alias-chatgpt" />
+                    <div class="provider-actions">
+                      <button class="provider-oauth-btn" data-od-id="provider-auth-chatgpt" title="授权 ChatGPT 账号后即可自动获取模型" aria-label="授权 ChatGPT 账号后即可自动获取模型" type="button">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                        <span>授权</span>
+                      </button>
+                      <div class="pixel-select provider-type-select" data-od-id="provider-type-chatgpt">
+                        <button type="button" class="pixel-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="供应商类型" data-selected="ChatGPT Codex (订阅)">
+                          <span class="pixel-select-value">ChatGPT Codex (订阅)</span>
+                          <svg class="pixel-select-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="butt" stroke-linejoin="miter"><path d="M6 9 12 15 18 9"/></svg>
+                        </button>
+                        <div class="pixel-select-menu" role="listbox">
+                          <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="Alibaba Coding Plan">Alibaba Coding Plan</button>
+                          <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="Anthropic">Anthropic</button>
+                          <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="DeepSeek">DeepSeek</button>
+                          <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="Google">Google</button>
+                          <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="Kimi Code">Kimi Code</button>
+                          <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="MiniMax (China)">MiniMax (China)</button>
+                          <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="OpenCode Go">OpenCode Go</button>
+                          <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="OpenAI">OpenAI</button>
+                          <button type="button" class="pixel-select-item is-active" role="option" aria-selected="true" data-value="ChatGPT Codex (订阅)">ChatGPT Codex (订阅)</button>
+                          <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="OpenAI-compatible">OpenAI-compatible</button>
+                          <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="OpenRouter">OpenRouter</button>
+                          <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="xAI">xAI</button>
+                          <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="Xiaomi Token Plan (China)">Xiaomi Token Plan (China)</button>
+                          <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="Zhipu Coding Plan">Zhipu Coding Plan</button>
+                        </div>
+                      </div>
+                      <button class="provider-fetch need-auth" data-od-id="provider-fetch-chatgpt" title="需先授权后才能自动获取模型" aria-label="需先授权后才能自动获取模型" type="button">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M3 21v-5h5"/></svg>
+                        <span>需先授权</span>
+                      </button>
+                      <button class="provider-remove" data-od-id="provider-remove-chatgpt" title="移除" aria-label="移除" type="button">
+                        <svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 3h3v3H3z M6 6h3v3H6z M9 9h3v3H9z M12 12h3v3h-3z M15 15h3v3h-3z M18 18h3v3h-3z M18 3h3v3h-3z M15 6h3v3h-3z M6 15h3v3H6z M3 18h3v3H3z"/></svg>
+                      </button>
+                    </div>
+                  </div>
+                  <div class="provider-body">
+                    <div class="model-table" data-od-id="chatgpt-models">
+                      <div class="model-row" data-od-id="chatgpt-row-1">
+                        <input class="cell-input" value="codex-2-pro" />
+                        <input class="cell-input" value="codex-2-pro" />
+                        <input class="cell-input num" value="1000000" />
+                        <div class="pixel-select priority-select">
+                          <button type="button" class="pixel-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="优先级" data-selected="中">
+                            <span class="pixel-select-value">中</span>
+                            <svg class="pixel-select-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="butt" stroke-linejoin="miter"><path d="M6 9 12 15 18 9"/></svg>
+                          </button>
+                          <div class="pixel-select-menu" role="listbox">
+                            <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="关闭">关闭</button>
+                            <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="最小">最小</button>
+                            <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="低">低</button>
+                            <button type="button" class="pixel-select-item is-active" role="option" aria-selected="true" data-value="中">中</button>
+                            <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="高">高</button>
+                            <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="最高">最高</button>
+                          </div>
+                        </div>
+                        <label class="check-hint" style="display:inline-flex; align-items:center; gap:4px;"><input type="checkbox" />视觉</label>
+                        <button class="use-btn" type="button"><span class="dot"></span>当前使用</button>
+                        <button class="model-fetch" type="button" aria-label="从自动获取列表选择" title="从自动获取列表选择">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+                        </button>
+                        <button class="model-remove" type="button" aria-label="移除模型">
+                          <svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 3h3v3H3z M6 6h3v3H6z M9 9h3v3H9z M12 12h3v3h-3z M15 15h3v3h-3z M18 18h3v3h-3z M18 3h3v3h-3z M15 6h3v3h-3z M6 15h3v3H6z M3 18h3v3H3z"/></svg>
+                        </button>
+                      </div>
+                    </div>
+
+                    <button class="add-model-btn" type="button" data-od-id="chatgpt-add-model">
+                      <svg viewBox="0 0 24 24"><path fill="currentColor" d="M9 3h3v3H9z M9 6h3v3H9z M9 9h3v3H9z M9 12h3v3H9z M9 15h3v3H9z M9 18h3v3H9z M3 9h3v3H3z M6 9h3v3H6z M12 9h3v3h-3z M15 9h3v3h-3z M18 9h3v3h-3z"/></svg>
+                      添加模型
+                    </button>
+                  </div>
+                </div>
+
+                <button class="btn ghost" type="button" data-od-id="add-provider" style="margin-top: 12px;">
+                  <svg viewBox="0 0 24 24"><path fill="currentColor" d="M9 3h3v3H9z M9 6h3v3H9z M9 9h3v3H9z M9 12h3v3H9z M9 15h3v3H9z M9 18h3v3H9z M3 9h3v3H3z M6 9h3v3H6z M12 9h3v3h-3z M15 9h3v3h-3z M18 9h3v3h-3z"/></svg>
+                  添加提供商
+                </button>
+
+              </div>
+
+              <!-- Routing panel -->
+              <aside class="routing-card" data-od-id="routing-card">
+                <h3 class="routing-title">角色路由</h3>
+                <p class="routing-hint">为不同角色指定使用的模型与提供商。</p>
+
+                <div class="routing-row" data-od-id="route-default">
+                  <div class="routing-label">默认</div>
+                  <div class="pixel-select routing-select">
+                    <button type="button" class="pixel-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="默认路由" data-selected="火山/deepseek-v4-pro">
+                      <span class="pixel-select-value">火山/deepseek-v4-pro</span>
+                      <svg class="pixel-select-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="butt" stroke-linejoin="miter"><path d="M6 9 12 15 18 9"/></svg>
+                    </button>
+                    <div class="pixel-select-menu" role="listbox">
+                      <button type="button" class="pixel-select-item is-active" role="option" aria-selected="true" data-value="火山/deepseek-v4-pro">火山/deepseek-v4-pro</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="routing-row" data-od-id="route-light">
+                  <div class="routing-label">轻量</div>
+                  <div class="pixel-select routing-select">
+                    <button type="button" class="pixel-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="轻量路由" data-selected="GLM/glm-4.7">
+                      <span class="pixel-select-value">GLM/glm-4.7</span>
+                      <svg class="pixel-select-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="butt" stroke-linejoin="miter"><path d="M6 9 12 15 18 9"/></svg>
+                    </button>
+                    <div class="pixel-select-menu" role="listbox">
+                      <button type="button" class="pixel-select-item is-active" role="option" aria-selected="true" data-value="GLM/glm-4.7">GLM/glm-4.7</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="routing-row" data-od-id="route-slow">
+                  <div class="routing-label">慢速</div>
+                  <div class="pixel-select routing-select">
+                    <button type="button" class="pixel-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="慢速路由" data-selected="火山/glm-latest">
+                      <span class="pixel-select-value">火山/glm-latest</span>
+                      <svg class="pixel-select-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="butt" stroke-linejoin="miter"><path d="M6 9 12 15 18 9"/></svg>
+                    </button>
+                    <div class="pixel-select-menu" role="listbox">
+                      <button type="button" class="pixel-select-item is-active" role="option" aria-selected="true" data-value="火山/glm-latest">火山/glm-latest</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="routing-row" data-od-id="route-plan">
+                  <div class="routing-label">规划</div>
+                  <div class="pixel-select routing-select">
+                    <button type="button" class="pixel-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="规划路由" data-selected="GLM/glm-5.2">
+                      <span class="pixel-select-value">GLM/glm-5.2</span>
+                      <svg class="pixel-select-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="butt" stroke-linejoin="miter"><path d="M6 9 12 15 18 9"/></svg>
+                    </button>
+                    <div class="pixel-select-menu" role="listbox">
+                      <button type="button" class="pixel-select-item is-active" role="option" aria-selected="true" data-value="GLM/glm-5.2">GLM/glm-5.2</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="routing-row" data-od-id="route-task">
+                  <div class="routing-label">任务</div>
+                  <div class="pixel-select routing-select">
+                    <button type="button" class="pixel-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="任务路由" data-selected="火山/deepseek-v4-flash">
+                      <span class="pixel-select-value">火山/deepseek-v4-flash</span>
+                      <svg class="pixel-select-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="butt" stroke-linejoin="miter"><path d="M6 9 12 15 18 9"/></svg>
+                    </button>
+                    <div class="pixel-select-menu" role="listbox">
+                      <button type="button" class="pixel-select-item is-active" role="option" aria-selected="true" data-value="火山/deepseek-v4-flash">火山/deepseek-v4-flash</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="routing-row" data-od-id="route-reviewer">
+                  <div class="routing-label">评审</div>
+                  <div class="pixel-select routing-select">
+                    <button type="button" class="pixel-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="评审路由" data-selected="未分配">
+                      <span class="pixel-select-value">未分配</span>
+                      <svg class="pixel-select-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="butt" stroke-linejoin="miter"><path d="M6 9 12 15 18 9"/></svg>
+                    </button>
+                    <div class="pixel-select-menu" role="listbox">
+                      <button type="button" class="pixel-select-item is-active" role="option" aria-selected="true" data-value="未分配">未分配</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="routing-row" data-od-id="route-browser">
+                  <div class="routing-label">browser-use</div>
+                  <div class="pixel-select routing-select">
+                    <button type="button" class="pixel-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="browser-use" data-selected="未分配">
+                      <span class="pixel-select-value">未分配</span>
+                      <svg class="pixel-select-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="butt" stroke-linejoin="miter"><path d="M6 9 12 15 18 9"/></svg>
+                    </button>
+                    <div class="pixel-select-menu" role="listbox">
+                      <button type="button" class="pixel-select-item is-active" role="option" aria-selected="true" data-value="未分配">未分配</button>
+                      <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="GLM/glm-5.2">GLM/glm-5.2</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="routing-row" data-od-id="default-thinking">
+                  <div class="routing-label">默认思考级别</div>
+                  <div class="pixel-select routing-select">
+                    <button type="button" class="pixel-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="默认思考级别" data-selected="高">
+                      <span class="pixel-select-value">高</span>
+                      <svg class="pixel-select-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="butt" stroke-linejoin="miter"><path d="M6 9 12 15 18 9"/></svg>
+                    </button>
+                    <div class="pixel-select-menu" role="listbox">
+                      <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="关闭">关闭</button>
+                      <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="最小">最小</button>
+                      <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="低">低</button>
+                      <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="中">中</button>
+                      <button type="button" class="pixel-select-item is-active" role="option" aria-selected="true" data-value="高">高</button>
+                      <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="最高">最高</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="routing-divider"></div>
+
+                <div class="orchestrator" data-od-id="orchestrator">
+                  <div class="toggle-row" style="padding:0; flex:1;">
+                    <div class="toggle-text">
+                      <div class="toggle-label">主代理编排模式</div>
+                      <div class="toggle-hint">启用后，主代理会作为编排者，将任务分派给子代理执行。关闭后，主代理直接执行所有任务。</div>
+                    </div>
+                    <label class="switch" data-od-id="orchestrator-switch">
+                      <input type="checkbox" />
+                      <span class="slider"></span>
+                    </label>
+                  </div>
+                </div>
+                <div class="routing-row" data-od-id="parallel-limit">
+                  <div class="routing-label">最多并行子代理数量</div>
+                  <div class="pixel-select routing-select">
+                    <button type="button" class="pixel-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="最多并行子代理数量" data-selected="3 个">
+                      <span class="pixel-select-value">3 个</span>
+                      <svg class="pixel-select-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="butt" stroke-linejoin="miter"><path d="M6 9 12 15 18 9"/></svg>
+                    </button>
+                    <div class="pixel-select-menu" role="listbox">
+                      <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="1 个">1 个</button>
+                      <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="2 个">2 个</button>
+                      <button type="button" class="pixel-select-item is-active" role="option" aria-selected="true" data-value="3 个">3 个</button>
+                      <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="4 个">4 个</button>
+                      <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="5 个">5 个</button>
+                      <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="6 个">6 个</button>
+                      <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="7 个">7 个</button>
+                      <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="8 个">8 个</button>
+                      <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="9 个">9 个</button>
+                      <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="10 个">10 个</button>
+                      <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="11 个">11 个</button>
+                      <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="12 个">12 个</button>
+                      <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="13 个">13 个</button>
+                      <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="14 个">14 个</button>
+                      <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="15 个">15 个</button>
+                      <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="16 个">16 个</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="toggle-hint">超出上限的子代理将排队等待。</div>
+              </aside>
+            </div>
+          </section>
+
+          <!-- ═══ Panel: Harness 定制 ═══════════════════════ -->
+          <section class="panel" id="panel-harness" data-panel="harness" data-od-id="panel-harness">
+            <div class="panel-header" data-od-id="harness-header">
+              <div class="panel-eyebrow">SETTINGS</div>
+              <h2 class="panel-title">Harness 定制</h2>
+              <p class="panel-subtitle">配置上下文压缩策略与 Harness 相关行为。</p>
+            </div>
+
+            <div class="form-card" data-od-id="harness-form">
+              <div class="radio-row" data-od-id="threshold-row">
+                <div class="row-label">自动压缩阈值</div>
+                <div class="row-control">
+                  <div class="radio-group" data-od-id="threshold-group">
+                    <button class="radio-pill" data-value="60" type="button">60%</button>
+                    <button class="radio-pill active" data-value="70" type="button">70%</button>
+                    <button class="radio-pill" data-value="80" type="button">80%</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-card" data-od-id="cache-enhancement">
+              <div class="toggle-row" data-od-id="cache-enhancement-row">
+                <div class="toggle-text">
+                  <div class="toggle-label">开启缓存增强</div>
+                  <div class="toggle-hint">冻结 system prompt 与工具目录为稳定字节前缀，最大化 provider prefix cache 命中率（append-only context）。推荐 DeepSeek 等支持前缀缓存的供应商开启。</div>
+                </div>
+                <label class="switch" data-od-id="cache-enhancement-switch">
+                  <input type="checkbox" />
+                  <span class="slider"></span>
+                </label>
+              </div>
+            </div>
+
+          <div class="form-card"><div class="form-row"><div class="row-text"><div class="row-label">项目记忆</div><div class="row-hint">记录项目决策，并在后续会话中注入上下文。下次新建会话时生效，记忆仅保存在本机。</div></div><label class="switch"><input type="checkbox" checked aria-label="项目记忆"><span class="slider"></span></label></div></div></section>
+
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      // ─── Tab icons (mirror sidebar icons in topbar) ─────
+      const TAB_ICONS = {
+        general: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
+        skills: '<path d="m12 3 1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3z"/>',
+        mcp: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+        models: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3"/><path d="M12 19v3"/><path d="m4.93 4.93 2.12 2.12"/><path d="m16.95 16.95 2.12 2.12"/><path d="M2 12h3"/><path d="M19 12h3"/><path d="m4.93 19.07 2.12-2.12"/><path d="m16.95 7.05 2.12-2.12"/>',
+        harness: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>'
+      };
+      const TAB_LABEL = {
+        general: '通用', skills: 'Skill 来源', mcp: 'MCP 服务器', models: '模型', harness: 'Harness 定制'
+      };
+
+      // ─── Tab switching ──────────────────────────────────
+      const navItems = document.querySelectorAll('.nav-item[data-tab]');
+      const panels = document.querySelectorAll('.panel');
+      const topbarTitle = document.getElementById('topbarTitle');
+      const topbarIcon = document.getElementById('topbarIcon');
+
+      function activateTab(tab) {
+        navItems.forEach(n => n.classList.toggle('active', n.dataset.tab === tab));
+        panels.forEach(p => p.classList.toggle('active', p.dataset.panel === tab));
+        topbarTitle.textContent = TAB_LABEL[tab] || '设置';
+        if (TAB_ICONS[tab]) topbarIcon.innerHTML = TAB_ICONS[tab];
+      }
+
+      navItems.forEach(item => {
+        item.addEventListener('click', () => activateTab(item.dataset.tab));
+      });
+
+      // ─── Theme (persist, shared key) ────────────────────
+      const themeSelect = document.getElementById('themeSelect');
+      function applyThemeValue(value) {
+        const dark = value === 'dark' ||
+          (value === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        if (dark) document.documentElement.setAttribute('data-theme', 'dark');
+        else document.documentElement.removeAttribute('data-theme');
+        localStorage.setItem('codewave-theme', value);
+      }
+      const storedTheme = localStorage.getItem('codewave-theme') || 'dark';
+
+      applyThemeValue(storedTheme);
+      themeSelect.addEventListener('change', () => applyThemeValue(themeSelect.value));
+
+      // ─── Radio pills (compression threshold) ───────────
+      const radioGroups = document.querySelectorAll('.radio-group');
+      radioGroups.forEach(group => {
+        group.querySelectorAll('.radio-pill').forEach(pill => {
+          pill.addEventListener('click', () => {
+            group.querySelectorAll('.radio-pill').forEach(p => p.classList.remove('active'));
+            pill.classList.add('active');
+          });
+        });
+      });
+
+      // ─── Models panel: mutual exclusion + add/remove ──
+      const modelsGrid = document.querySelector('.models-grid');
+      const REMOVE_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
+      const FETCH_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>';
+
+      // 模拟自动获取到的模型清单（按供应商类型）
+      const FETCHED_MODELS_BY_TYPE = {
+        'OpenAI-compatible': [
+          'deepseek-v4-pro', 'deepseek-v4-flash', 'deepseek-v4-lite',
+          'glm-5.2', 'glm-4.7', 'glm-latest',
+          'qwen3.7-plus', 'qwen3-coder',
+          'minimax-m3', 'moonshot-v1-128k',
+          'claude-sonnet-4.6', 'claude-opus-4.7',
+          'gpt-5', 'o3-mini'
+        ],
+        'OpenAI': ['gpt-5', 'gpt-4.1', 'o3-mini', 'o4-mini'],
+        'Anthropic': ['claude-opus-4.7', 'claude-sonnet-4.6', 'claude-haiku-4.5'],
+        'OpenCode Go': ['deepseek-v4-pro', 'qwen3.7-plus', 'glm-5.2', 'claude-sonnet-4.6']
+      };
+      const DEFAULT_FETCHED = FETCHED_MODELS_BY_TYPE['OpenAI-compatible'];
+
+      function newModelRow() {
+        const row = document.createElement('div');
+        row.className = 'model-row';
+        row.innerHTML = `
+          <input class="cell-input" placeholder="模型名称" />
+          <input class="cell-input" placeholder="模型 ID" />
+          <input class="cell-input num" placeholder="上下文长度" />
+          <div class="pixel-select priority-select">
+            <button type="button" class="pixel-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="优先级" data-selected="中">
+              <span class="pixel-select-value">中</span>
+              <svg class="pixel-select-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="butt" stroke-linejoin="miter"><path d="M6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="pixel-select-menu" role="listbox">
+              <button type="button" class="pixel-select-item is-active" role="option" aria-selected="true" data-value="中">中</button>
+              <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="最高">最高</button>
+              <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="高">高</button>
+              <button type="button" class="pixel-select-item" role="option" aria-selected="false" data-value="低">低</button>
+            </div>
+          </div>
+          <button class="use-btn" type="button"><span class="dot"></span>当前使用</button>
+          <button class="model-fetch" type="button" aria-label="从自动获取列表选择" title="从自动获取列表选择">${FETCH_ICON}</button>
+          <button class="model-remove" type="button" aria-label="移除模型">${REMOVE_ICON}</button>
+        `;
+        return row;
+      }
+
+      function closeAllPopovers() {
+        document.querySelectorAll('body > .fetch-popover').forEach(p => p.remove());
+        document.querySelectorAll('.model-fetch.open').forEach(b => b.classList.remove('open'));
+      }
+
+      function getFetchedModelsForCard(card) {
+        if (!card) return DEFAULT_FETCHED;
+        const select = card.querySelector('.provider-type-select');
+        const type = select ? select.value : '';
+        return FETCHED_MODELS_BY_TYPE[type] || DEFAULT_FETCHED;
+      }
+
+      function buildPopover(row) {
+        const card = row.closest('.provider-card');
+        const models = getFetchedModelsForCard(card);
+        const usedIds = Array.from(card.querySelectorAll('.model-row'))
+          .filter(r => r !== row)
+          .map(r => {
+            const inputs = r.querySelectorAll('.cell-input');
+            return (inputs[1] && inputs[1].value) || (inputs[0] && inputs[0].value);
+          })
+          .filter(Boolean);
+
+        const providerAlias = (card.querySelector('.provider-alias-input') || {}).value || '供应商';
+        const typeSel = card.querySelector('.provider-type-select');
+        const typeVal = typeSel ? typeSel.value : '';
+        const headerLabel = typeVal ? `${providerAlias} · ${typeVal}` : providerAlias;
+
+        const popover = document.createElement('div');
+        popover.className = 'fetch-popover';
+
+        if (!models.length) {
+          popover.innerHTML = `<div class="fetch-popover-empty">暂无可自动获取的模型</div>`;
+          return popover;
+        }
+
+        popover.innerHTML =
+          `<div class="fetch-popover-header"><span>${headerLabel}</span><span class="header-count">${models.length} 个可用</span></div>` +
+          `<div class="fetch-popover-list">` +
+          models.map(id => {
+            const inUse = usedIds.includes(id);
+            return `<div class="fetch-popover-item" data-model="${id}">
+              <span class="item-id">${id}</span>
+              ${inUse ? '<span class="item-badge">已添加</span>' : ''}
+            </div>`;
+          }).join('') +
+          `</div>`;
+        return popover;
+      }
+
+      function positionPopoverAt(popover, anchorBtn) {
+        const rect = anchorBtn.getBoundingClientRect();
+        const popW = Math.max(224, Math.min(320, popover.offsetWidth || 224));
+        const popH = popover.offsetHeight || 280;
+        let top = rect.bottom + 4;
+        if (top + popH > window.innerHeight - 8) {
+          top = Math.max(8, rect.top - popH - 4);
+        }
+        let right = window.innerWidth - rect.right;
+        if (window.innerWidth - right < popW + 8) {
+          right = Math.max(8, window.innerWidth - popW - 8);
+        }
+        popover.style.top = `${top}px`;
+        popover.style.right = `${right}px`;
+      }
+
+      if (modelsGrid) {
+        // 当前使用 — only one across the entire models interface
+        modelsGrid.addEventListener('click', (e) => {
+          const useBtn = e.target.closest('.use-btn');
+          if (useBtn) {
+            modelsGrid.querySelectorAll('.use-btn').forEach(b => b.classList.remove('active'));
+            useBtn.classList.add('active');
+            return;
+          }
+
+          // 单行 fetch 按钮：弹出/收起候选列表
+          const modelFetch = e.target.closest('.model-fetch');
+          if (modelFetch) {
+            e.stopPropagation();
+            if (modelFetch.classList.contains('open')) {
+              closeAllPopovers();
+            } else {
+              closeAllPopovers();
+              const row = modelFetch.closest('.model-row');
+              if (row) {
+                const popover = buildPopover(row);
+                document.body.appendChild(popover);
+                positionPopoverAt(popover, modelFetch);
+                modelFetch.classList.add('open');
+              }
+            }
+            return;
+          }
+
+          // 自动获取：模拟拉取，成功后给该卡片解锁 per-row 候选按钮
+          const providerFetch = e.target.closest('.provider-fetch');
+          if (providerFetch) {
+            if (providerFetch.classList.contains('loading') || providerFetch.classList.contains('has-data')) return;
+            const labelEl = providerFetch.querySelector('span');
+            const originalLabel = labelEl ? labelEl.textContent : '';
+            providerFetch.classList.add('loading');
+            if (labelEl) labelEl.textContent = '获取中…';
+            setTimeout(() => {
+              providerFetch.classList.remove('loading');
+              providerFetch.classList.add('has-data');
+              if (labelEl) labelEl.textContent = originalLabel || '自动获取';
+              const card = providerFetch.closest('.provider-card');
+              if (card) card.classList.add('has-fetched');
+            }, 900);
+            return;
+          }
+
+          // 添加模型 — append empty editable row to this provider's table
+          const addBtn = e.target.closest('.add-model-btn');
+          if (addBtn) {
+            const card = addBtn.closest('.provider-card');
+            const table = card && card.querySelector('.model-table');
+            if (table) {
+              const row = newModelRow();
+              table.appendChild(row);
+              row.querySelectorAll('.pixel-select').forEach(initPixelSelect);
+              const firstInput = row.querySelector('.cell-input');
+              if (firstInput) firstInput.focus();
+            }
+            return;
+          }
+
+          // 移除单行模型
+          const modelRemove = e.target.closest('.model-remove');
+          if (modelRemove) {
+            const row = modelRemove.closest('.model-row');
+            if (row) row.remove();
+            return;
+          }
+
+          // 移除整个 Provider 卡片
+          const providerRemove = e.target.closest('.provider-remove');
+          if (providerRemove) {
+            const card = providerRemove.closest('.provider-card');
+            if (card) card.remove();
+            return;
+          }
+        });
+
+        // body 级处理：候选项点击 — popover 挂在 document.body 下，不依赖 modelsGrid 包含
+        document.addEventListener('click', (e) => {
+          const popoverItem = e.target.closest('.fetch-popover-item');
+          if (!popoverItem) return;
+          const modelId = popoverItem.dataset.model;
+          const openBtn = document.querySelector('.model-fetch.open');
+          const row = openBtn && openBtn.closest('.model-row');
+          if (row && modelId) {
+            const inputs = row.querySelectorAll('.cell-input');
+            if (inputs[0]) inputs[0].value = modelId;
+            if (inputs[1]) inputs[1].value = modelId;
+          }
+          closeAllPopovers();
+        });
+      }
+
+      document.addEventListener('click', (e) => {
+        if (e.target.closest('.fetch-popover')) return;
+        if (e.target.closest('.model-fetch')) return;
+        closeAllPopovers();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeAllPopovers();
+      });
+      window.addEventListener('scroll', (e) => {
+        const t = e.target;
+        if (t instanceof Element && t.closest('.fetch-popover')) return;
+        closeAllPopovers();
+      }, true);
+      window.addEventListener('resize', closeAllPopovers);
+
+      // ─── Save button (visual confirmation only) ────────
+      const saveBtn = document.querySelector('[data-od-id="save-models"]');
+      if (saveBtn) {
+        saveBtn.addEventListener('click', () => {
+          const original = saveBtn.innerHTML;
+          saveBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>已保存';
+          saveBtn.style.pointerEvents = 'none';
+          setTimeout(() => {
+            saveBtn.innerHTML = original;
+            saveBtn.style.pointerEvents = '';
+          }, 1400);
+        });
+      }
+
+      // ─── Pixel select：统一管理自定义下拉 ─────────────
+      function closeAllPixelSelects() {
+        document.querySelectorAll('.pixel-select-trigger[aria-expanded="true"]')
+          .forEach(t => t.setAttribute('aria-expanded', 'false'));
+      }
+
+      function initPixelSelect(root) {
+        const trigger = root.querySelector('.pixel-select-trigger');
+        const valueEl = root.querySelector('.pixel-select-value');
+        const menu = root.querySelector('.pixel-select-menu');
+        if (!trigger || !valueEl || !menu) return;
+        const items = Array.from(menu.querySelectorAll('.pixel-select-item'));
+        if (!items.length) return;
+
+        function activeItem() {
+          return items.find(i => i.classList.contains('is-active')) || items[0];
+        }
+        function applyItem(item) {
+          items.forEach(i => {
+            const on = i === item;
+            i.classList.toggle('is-active', on);
+            i.setAttribute('aria-selected', on ? 'true' : 'false');
+          });
+          valueEl.textContent = item.textContent.trim();
+          trigger.dataset.selected = item.dataset.value;
+        }
+
+        trigger.addEventListener('click', () => {
+          const wasOpen = trigger.getAttribute('aria-expanded') === 'true';
+          closeAllPixelSelects();
+          if (!wasOpen) trigger.setAttribute('aria-expanded', 'true');
+        });
+        items.forEach(item => item.addEventListener('click', () => {
+          applyItem(item);
+          closeAllPixelSelects();
+          root.dispatchEvent(new Event('change'));
+        }));
+
+        // .value 兼容层：沿用原生 select 的读写习惯（themeSelect / buildPopover 依赖）
+        const pendingValue = root.value;
+        Object.defineProperty(root, 'value', {
+          configurable: true,
+          get() { const a = activeItem(); return a ? a.dataset.value : ''; },
+          set(v) {
+            const target = items.find(i => i.dataset.value === v) ||
+              items.find(i => i.textContent.trim() === v);
+            if (target) applyItem(target);
+          }
+        });
+        applyItem(activeItem());
+        if (typeof pendingValue === 'string' && pendingValue) root.value = pendingValue;
+      }
+
+      document.querySelectorAll('.pixel-select').forEach(initPixelSelect);
+      themeSelect.value = storedTheme;
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('.pixel-select')) closeAllPixelSelects();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeAllPixelSelects();
+      });
+      window.addEventListener('scroll', (e) => {
+        if (e.target instanceof Element && e.target.closest('.pixel-select-menu')) return;
+        closeAllPixelSelects();
+      }, true);
+      window.addEventListener('resize', closeAllPixelSelects);
+    })();
+  </script>
+<script>
+    const tab = document.querySelector('[data-tab="'+CSS.escape(location.hash.slice(1))+'"]');
+    if (tab) tab.click();
+</script>
+</body>
+</html>

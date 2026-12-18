@@ -1,0 +1,266 @@
+/* ============================================================
+   Code Wave — Pixel Theme 契约层 (v3.0, 2026-12-17)
+   唯一事实源：brand-spec.md。本文件被 index.html / settings.html /
+   components.html / extensions.html 通过
+   <link rel="stylesheet" href="assets/pixel.css" /> 引入。
+   ============================================================ */
+
+:root {
+  --bg: #f4f7fb;
+  --rail: #e7eff5;
+  --surface: #ffffff;
+  --surface-2: #edf3f9;
+  --fg: #15223b;
+  --fg-2: #293956;
+  --muted: #485b73;
+  --meta: #50647c;
+  --border: #b6c7d8;
+  --border-soft: #d7e1ec;
+  --border-strong: #546783;
+  --accent: #006860;
+  --accent-on: #ffffff;
+  --accent-hover: #005a54;
+  --accent-active: #004942;
+  --accent-soft: #d0f2e9;
+  --success: #137047;
+  --success-soft: #d7f4df;
+  --warn: #90500d;
+  --warn-soft: #ffebc7;
+  --danger: #b83149;
+  --danger-soft: #ffe4ea;
+  --violet: #6545ae;
+  --violet-soft: #ece5ff;
+  --ink: #879bb1;
+  --glint: #ffffff;
+}
+[data-theme="dark"] {
+  --bg: #111521;
+  --rail: #171c2b;
+  --surface: #1c2335;
+  --surface-2: #242e44;
+  --fg: #eaf0ff;
+  --fg-2: #d3dcee;
+  --muted: #acbad2;
+  --meta: #9babc5;
+  --border: #36425d;
+  --border-soft: #293349;
+  --border-strong: #627597;
+  --accent: #65f4d2;
+  --accent-on: #0a2529;
+  --accent-hover: #9dffe7;
+  --accent-active: #44d0b8;
+  --accent-soft: #193c40;
+  --success: #89e9a8;
+  --success-soft: #16362f;
+  --warn: #ffc47f;
+  --warn-soft: #443323;
+  --danger: #ff8d99;
+  --danger-soft: #432537;
+  --violet: #c5abff;
+  --violet-soft: #322c50;
+  --ink: #080c17;
+  --glint: #40506b;
+}
+
+:root {
+  --shadow-raised: 3px 3px 0 0 var(--ink);
+  --shadow-overlay: 5px 5px 0 0 var(--ink), 8px 8px 0 0 rgba(6,10,21,.26);
+  --bevel-raised: inset 2px 2px 0 0 rgba(255,255,255,.15), inset -2px -2px 0 0 rgba(7,15,35,.18);
+  --bevel-sunken: inset 2px 2px 0 0 rgba(7,15,35,.22);
+  --dither-bg: repeating-conic-gradient(rgba(6,10,24,.64) 0% 25%,rgba(6,10,24,.41) 0% 50%) 0 0 / 4px 4px;
+  /* 字体 */
+  --font-ui:     "Inter", "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+  --font-mono:   "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  --font-pixel:  "Silkscreen", var(--font-mono);
+  --font-display: var(--font-pixel);
+
+  /* 像素几何 */
+  --px: 3px;
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --radius-pill: 0;
+
+ }
+
+/* ── 全局像素渲染 ─────────────────────────────── */
+svg { shape-rendering: crispEdges; }
+svg [stroke-linecap] { stroke-linecap: butt; }
+svg [stroke-linejoin] { stroke-linejoin: miter; }
+
+body { -webkit-font-smoothing: auto; }
+
+/* ── a11y 补齐 ───────────────────────────────── */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+button:disabled {
+  opacity: .45;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+/* ── 组件契约：.pixel-select 像素下拉 ────────────
+   结构：.pixel-select > .pixel-select-trigger（内含 .pixel-select-value
+   与 .pixel-select-caret）+ .pixel-select-menu > .pixel-select-item。
+   开合由 trigger 的 aria-expanded 驱动；菜单默认向下弹出
+   （top: calc(100% + 4px)），页面级容器类可覆盖为向上开。
+   菜单视觉基准：settings.html 的 .fetch-popover。 */
+
+.pixel-select {
+  position: relative;
+  display: inline-block;
+}
+
+.pixel-select-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 5px 3px 7px;
+  border: 2px solid var(--border);
+  border-radius: 0;
+  background: var(--surface);
+  box-shadow: var(--bevel-raised);
+  color: var(--fg-2);
+  font-family: var(--font-ui);
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.pixel-select-trigger:hover {
+  border-color: var(--accent);
+}
+
+.pixel-select-trigger:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.pixel-select-trigger[aria-expanded="true"] {
+  border-color: var(--accent);
+  box-shadow: var(--bevel-sunken);
+}
+
+.pixel-select-value {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pixel-select-caret {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  color: var(--muted);
+  shape-rendering: crispEdges;
+  transition: transform 140ms steps(2, end);
+}
+
+.pixel-select-trigger[aria-expanded="true"] .pixel-select-caret {
+  transform: rotate(180deg);
+}
+
+.pixel-select-menu {
+  display: none;
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  min-width: 100%;
+  max-height: 240px;
+  overflow-y: auto;
+  padding: 4px;
+  background: var(--surface);
+  border: 2px solid var(--border-strong);
+  box-shadow: var(--shadow-overlay);
+  z-index: 9999;
+}
+
+.pixel-select-trigger[aria-expanded="true"] + .pixel-select-menu {
+  display: block;
+  animation: pixelSelectIn 140ms steps(4, end) both;
+}
+
+.pixel-select-menu::-webkit-scrollbar { width: 10px; }
+.pixel-select-menu::-webkit-scrollbar-thumb { background: var(--border); }
+
+@keyframes pixelSelectIn {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.pixel-select-item {
+  display: block;
+  width: 100%;
+  padding: 4px 8px;
+  border: none;
+  background: transparent;
+  color: var(--fg-2);
+  font-family: var(--font-ui);
+  font-size: 11px;
+  font-weight: 500;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.pixel-select-item:hover {
+  background: var(--surface-2);
+  color: var(--accent);
+}
+
+.pixel-select-item.is-active,
+.pixel-select-item[aria-selected="true"] {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+/* 夜航电台 · 跨页面部件 */
+.wave-logo { display: block; width: 138px; height: 28px; flex: none; }
+:root:not([data-theme="dark"]) .wave-logo { filter: brightness(.42); }
+.beacon { display:block; width:100%; height:auto; image-rendering:pixelated; border:2px solid var(--border); }
+:root:not([data-theme="dark"]) .beacon { content:url(icons/day.svg) }
+:is(button,a):not(:disabled):active { transform:translate(1px,1px); }
+body .key, body .pixel-select-trigger { display:inline-flex; align-items:center; justify-content:center; gap:8px; background:var(--surface-2); color:var(--fg); font:600 13px var(--font-ui); border:1px solid var(--border-strong); padding:7px 12px; box-shadow:var(--bevel-raised),2px 2px 0 0 var(--ink); cursor:pointer; text-decoration:none; }
+body .key.primary { background:var(--accent); border-color:var(--accent); color:var(--accent-on) }
+body .key:hover,body .pixel-select-trigger:hover { color:var(--accent); border-color:var(--accent) }
+body .key.primary:hover {background:var(--accent-hover);color:var(--accent-on)}
+body .key:active, body .pixel-select-trigger:active { box-shadow:var(--bevel-sunken),1px 1px 0 0 var(--ink) }
+body .pixel-select-item {font-size:13px}
+body .pixel-select-menu {z-index:40}
+body kbd {font:12px var(--font-mono); padding:2px 5px; border:1px solid var(--border-strong); border-bottom-width:2px; color:var(--muted); background:var(--surface-2)}
+body .px {width:18px;height:18px;flex:none;fill:currentColor}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* Shared page frame and physical control states */
+body .app :is(.ext-sidebar,.settings-sidebar){background:var(--rail);width:260px;flex:none;border-right:1px solid var(--border)}
+body .app :is(.ext-sidebar-header,.sidebar-header){height:64px;min-height:64px;display:flex;align-items:center;padding:0 20px;border-bottom:1px solid var(--border)}
+body .app .back-btn{display:flex;align-items:center;gap:16px;color:var(--fg);padding:0;background:none;box-shadow:none;border:0}
+body .app .back-btn:hover{color:var(--accent)}
+body .app .back-btn .px{height:20px;width:20px}
+body .app .topbar{height:64px;min-height:64px;border-bottom:1px solid var(--border);background:var(--bg)}
+body :is(.btn,.btn-soft,.ext-btn,.theme-toggle,.icon-btn,.sheet-btn,.mock-send,.radio-pill,.filter-pill,.alert-btn,.provider-fetch,.add-model-btn){box-shadow:var(--bevel-raised),2px 2px 0 0 var(--ink);transition:color 80ms steps(2),background-color 80ms steps(2)}
+body :is(.btn,.btn-soft,.ext-btn,.theme-toggle,.icon-btn,.sheet-btn,.mock-send,.radio-pill,.filter-pill,.alert-btn,.provider-fetch,.add-model-btn):enabled:hover{border-color:var(--accent)}
+body :is(.btn,.btn-soft,.ext-btn,.theme-toggle,.icon-btn,.sheet-btn,.mock-send,.radio-pill,.filter-pill,.alert-btn,.provider-fetch,.add-model-btn):enabled:active{transform:translate(1px,1px);box-shadow:var(--bevel-sunken)}
+body :is(.btn,.key,.ext-btn,.pixel-select-trigger):disabled{opacity:.48;box-shadow:none;cursor:not-allowed}
+body .side-art{padding:16px;margin-top:auto}.side-art .beacon{box-sizing:border-box}
+body .app .content-inner{padding-top:0}
+body .app .topbar h1{font:650 17px var(--font-ui);color:var(--fg)}
+body .app :is(.form-card,.provider-card,.routing-card,.ext-card),body :is(.demo,.mock-composer,.action-sheet,.ctx-popup){background:var(--surface);border:1px solid var(--border);box-shadow:var(--shadow-raised)}
+body .app :is(.ext-card,.provider-card,.form-card,.routing-card){border-top:2px solid var(--border-strong)}
+body .app :is(.panel-eyebrow,.market-eyebrow),body .scene-num{font-size:12px;letter-spacing:.12em;color:var(--accent)}
+body .app :is(.row-hint,.card-section-hint,.panel-subtitle,.routing-hint,.ext-desc),body .stage{line-height:1.65;color:var(--muted);font-size:14px}
+body .app :is(.row-label,.skill-name,.mcp-name,.preset-name){font-size:15px;color:var(--fg)}
+body .app :is(.switch,.slider){cursor:pointer}
+body .app .pixel-select-trigger{min-height:32px;font-size:13px}
+body .app :is(.input,.search,.alert-input),body .stage textarea{box-shadow:var(--bevel-sunken);background:var(--bg);color:var(--fg)}
+body .app .content {background:var(--bg)}
+@media(max-height:620px){body .side-art{display:none}}

@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "skills": [
+    {
+      "id": "init-harness",
+      "scope": "system",
+      "dir": "init-harness"
+    },
+    {
+      "id": "api-codegen",
+      "scope": "project",
+      "dir": "api-codegen"
+    },
+    {
+      "id": "browser-operations",
+      "scope": "system",
+      "dir": "browser-operations"
+    },
+    {
+      "id": "project-decision-memory",
+      "scope": "system",
+      "dir": "project-decision-memory"
+    }
+  ]
+}

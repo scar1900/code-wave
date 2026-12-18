@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "kind": "html",
+  "title": "extensions.html",
+  "entry": "extensions.html",
+  "renderer": "html",
+  "status": "complete",
+  "exports": [
+    "html",
+    "pdf",
+    "zip"
+  ],
+  "createdAt": "2026-07-11T11:28:23.970Z",
+  "updatedAt": "2026-07-11T11:28:23.970Z",
+  "metadata": {
+    "inferred": true,
+    "reconciled": true
+  }
+}

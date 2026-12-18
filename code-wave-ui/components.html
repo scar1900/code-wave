@@ -1,0 +1,1710 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- Source alignment: Renderer scenes: QueuedInputArea (editable queue, send now/cancel), SubagentModal, approval sheets, goal and context controls. -->
+  <title>Code Wave · 组件场景</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/pixel.css" />
+  <style>
+    /* Shared palette: assets/pixel.css */
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      font-family: var(--font-ui);
+      background: var(--bg);
+      color: var(--fg);
+      font-size: 14px;
+      line-height: 1.55;
+      -webkit-font-smoothing: auto;
+    }
+    button, input, textarea, select { font: inherit; color: inherit; }
+    ::-webkit-scrollbar { width: 10px; height: 10px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); }
+    ::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+
+    /* ─── Page shell ─────────────────────────────────────────── */
+    .page-header {
+      position: sticky; top: 0; z-index: 50;
+      display: flex; align-items: center; gap: 16px;
+      padding: 14px 32px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border-soft);
+    }
+    .page-header .brand {
+      display: flex; align-items: center; gap: 10px;
+      font-weight: 700; letter-spacing: -0.01em; color: var(--fg);
+    }
+    .page-header .brand .dot {
+      width: 8px; height: 8px;
+      background: var(--accent);
+    }
+    .page-header .brand .sub {
+      font-weight: 400; color: var(--muted); font-size: 12px; margin-left: 4px;
+    }
+    .theme-toggle {
+      margin-left: auto;
+      width: 32px; height: 32px;
+      display: inline-flex; align-items: center; justify-content: center;
+      border: 1px solid var(--border-soft);
+      background: var(--surface); color: var(--fg-2);
+      cursor: pointer;
+      transition: background 150ms steps(2, end), border-color 150ms steps(2, end);
+    }
+    .theme-toggle:hover { background: var(--surface-2); border-color: var(--border); }
+    .theme-toggle svg { width: 16px; height: 16px; }
+
+    main { max-width: 1100px; margin: 0 auto; padding: 48px 32px 80px; }
+    .scene { margin-top: 48px; }
+    .scene:first-child { margin-top: 0; }
+    .scene-head {
+      display: flex; align-items: baseline; gap: 14px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-soft);
+      margin-bottom: 24px;
+    }
+    .scene-num {
+      font-family: var(--font-pixel);
+      font-size: 10px; color: var(--accent); font-weight: 400;
+      letter-spacing: 0.08em; text-transform: uppercase;
+    }
+    .scene-head h2 {
+      margin: 0;
+      font-size: 20px; font-weight: 600; letter-spacing: -0.01em;
+      color: var(--fg);
+    }
+    .scene-head .desc {
+      margin-left: auto; color: var(--muted); font-size: 12px; max-width: 460px; text-align: right;
+    }
+    .scene-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+    .scene-grid.single { grid-template-columns: 1fr; }
+
+    .demo {
+      background: var(--bg);
+      border: 1px solid var(--border-soft);
+      padding: 24px;
+      overflow: hidden;
+      box-shadow: var(--shadow-raised);
+    }
+    .demo-label {
+      font-size: 11px; color: var(--meta);
+      font-family: var(--font-mono);
+      letter-spacing: 0.04em;
+      margin-bottom: 16px;
+    }
+
+    /* ─── Mock composer (context for actionSheet / chips) ──── */
+    .stage {
+      position: relative;
+      padding-top: 12px;
+    }
+    .mock-composer {
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      box-shadow: var(--shadow-raised);
+      padding: 12px 14px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .mock-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .mock-pill {
+      display: inline-flex; align-items: center;
+      padding: 4px 10px;
+      border: 2px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--muted);
+      font-family: var(--font-pixel); font-size: 10px;
+      letter-spacing: 0.08em; text-transform: uppercase;
+    }
+    .mock-pill.on {
+      background: var(--accent); color: var(--accent-on); border-color: var(--accent-active);
+      box-shadow: var(--bevel-raised);
+    }
+    .mock-input {
+      flex: 1; min-height: 38px;
+      background: var(--surface-2);
+      color: var(--meta); font-size: 12px;
+      display: flex; align-items: center; padding: 0 12px;
+    }
+    .mock-send {
+      width: 32px; height: 32px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--accent); color: var(--accent-on);
+      box-shadow: var(--bevel-raised);
+    }
+    .mock-send svg { width: 14px; height: 14px; }
+    .mock-attach {
+      width: 28px; height: 28px;
+      display: inline-flex; align-items: center; justify-content: center;
+      border: 1px solid var(--border-soft);
+      background: var(--surface-2);
+      color: var(--fg-2);
+      box-shadow: var(--bevel-raised);
+    }
+    .mock-attach svg { width: 14px; height: 14px; }
+    .mock-select {
+      flex: 0 0 auto;
+    }
+    .mock-select .pixel-select-trigger {
+      padding: 4px 6px 4px 10px;
+    }
+
+    /* ─── Action sheet ─────────────────────────────────────── */
+    .action-sheet {
+      position: relative;
+      width: 100%;
+      background: var(--surface);
+      border: 2px solid var(--border-strong);
+      box-shadow: var(--shadow-overlay);
+      margin-bottom: 14px;
+      animation: sheetIn 280ms steps(4, end) both;
+    }
+    @keyframes sheetIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .sheet-head {
+      display: flex; align-items: center; gap: 10px;
+      padding: 14px 16px 12px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+    .sheet-icon {
+      width: 28px; height: 28px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--accent-soft); color: var(--accent);
+      flex-shrink: 0;
+    }
+    .sheet-icon svg { width: 16px; height: 16px; }
+    .sheet-title-wrap { flex: 1; min-width: 0; }
+    .sheet-title { font-size: 14px; font-weight: 600; color: var(--fg); }
+    .sheet-sub { font-size: 11px; color: var(--meta); margin-top: 2px; }
+    .sheet-close {
+      width: 26px; height: 26px;
+      display: inline-flex; align-items: center; justify-content: center;
+      border: none; background: transparent;
+      color: var(--muted); cursor: pointer;
+      transition: background 150ms steps(2, end), color 150ms steps(2, end);
+    }
+    .sheet-close:hover { background: var(--surface-2); color: var(--fg); }
+    .sheet-close svg { width: 14px; height: 14px; }
+
+    .sheet-body { padding: 14px 16px; }
+
+    .cmd-block {
+      display: flex; flex-direction: column; gap: 8px;
+      padding: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-soft);
+    }
+    .cmd-line {
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
+    .cmd-name {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-family: var(--font-mono); font-size: 13px; font-weight: 500;
+      color: var(--fg);
+    }
+    .cmd-name svg { width: 14px; height: 14px; color: var(--muted); }
+    .cmd-tags { display: inline-flex; gap: 4px; margin-left: auto; }
+    .cmd-tag {
+      padding: 2px 7px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-family: var(--font-mono); font-size: 10px; color: var(--muted);
+    }
+    .cmd-param {
+      font-family: var(--font-mono); font-size: 11px; color: var(--fg-2);
+      background: var(--surface);
+      padding: 4px 8px;
+      border: 1px solid var(--border-soft);
+      overflow-x: auto; white-space: nowrap;
+    }
+
+    .plan-name {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-family: var(--font-mono); font-size: 13px; font-weight: 500;
+      color: var(--fg);
+      margin-bottom: 8px;
+    }
+    .plan-name .plan-icon {
+      width: 22px; height: 22px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--accent-soft); color: var(--accent);
+    }
+    .plan-name .plan-icon svg { width: 13px; height: 13px; }
+    .plan-desc {
+      color: var(--fg-2); font-size: 13px; line-height: 1.6;
+      margin: 0;
+    }
+    .plan-desc code {
+      font-family: var(--font-mono); color: var(--accent); font-size: 12px;
+      background: var(--accent-soft);
+      padding: 1px 5px;
+    }
+
+    .feedback {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+    }
+    .feedback-toggle {
+      display: flex; align-items: center; gap: 6px;
+      border: none; background: transparent;
+      color: var(--muted); font-size: 12px; font-weight: 500;
+      cursor: pointer; padding: 0;
+    }
+    .feedback-toggle:hover { color: var(--fg); }
+    .feedback-toggle svg { width: 13px; height: 13px; }
+    .feedback-toggle .chev { transition: transform 150ms steps(3, end); }
+    .feedback-toggle.open .chev { transform: rotate(180deg); }
+
+    .feedback-input {
+      margin-top: 8px;
+      padding: 10px 12px;
+      background: var(--surface-2);
+      border: 2px solid var(--border);
+      transition: border-color 150ms steps(2, end), box-shadow 150ms steps(2, end);
+    }
+    .feedback-input:focus-within {
+      border-color: var(--accent);
+      background: var(--surface);
+      box-shadow: var(--bevel-sunken);
+    }
+    .feedback-input textarea {
+      width: 100%; min-height: 48px;
+      border: none; outline: none; resize: vertical;
+      background: transparent;
+      font-size: 13px; color: var(--fg);
+      font-family: var(--font-ui);
+    }
+    .feedback-input textarea::placeholder { color: var(--meta); }
+
+    .sheet-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding: 12px 16px 14px;
+    }
+    .sheet-actions.tri { grid-template-columns: 1fr 1fr 1fr; }
+
+    .sheet-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 9px 12px;
+      border: 2px solid currentColor;
+      font-size: 12.5px; font-weight: 600;
+      cursor: pointer;
+      box-shadow: var(--bevel-raised);
+      transition: background 150ms steps(2, end), border-color 150ms steps(2, end), color 150ms steps(2, end), transform 100ms steps(3, end);
+    }
+    .sheet-btn:active { transform: translate(1px, 1px); box-shadow: none; }
+    .sheet-btn svg { width: 14px; height: 14px; }
+
+    .sheet-btn.primary { background: var(--accent); color: var(--accent-on); }
+    .sheet-btn.primary:hover { background: var(--accent-hover); }
+
+    .sheet-btn.secondary {
+      background: var(--accent-soft); color: var(--accent);
+      border-color: var(--accent);
+    }
+    .sheet-btn.secondary:hover { background: var(--accent); color: var(--accent-on); }
+
+    .sheet-btn.ghost {
+      background: var(--surface-2); color: var(--fg-2);
+      border-color: var(--border-soft);
+    }
+    .sheet-btn.ghost:hover { border-color: var(--border); }
+
+    .sheet-btn.danger-soft {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: var(--danger);
+    }
+    .sheet-btn.danger-soft:hover { background: var(--danger); color: var(--accent-on); }
+
+    /* ─── Modal (goal setter) ──────────────────────────────── */
+    .modal-stage {
+      position: relative;
+      min-height: 320px;
+      display: flex; align-items: center; justify-content: center;
+      background: var(--bg);
+      border: 1px solid var(--border-soft);
+      padding: 24px;
+      overflow: hidden;
+    }
+    .modal-backdrop {
+      position: absolute; inset: 0;
+      background: var(--dither-bg);
+    }
+    .modal {
+      position: relative;
+      width: 100%; max-width: 440px;
+      background: var(--surface);
+      border: 2px solid var(--border-strong);
+      box-shadow: var(--shadow-overlay);
+      overflow: hidden;
+      animation: modalIn 280ms steps(4, end) both;
+    }
+    @keyframes modalIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .modal-head {
+      display: flex; align-items: flex-start; gap: 12px;
+      padding: 18px 20px 14px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+    .modal-icon {
+      width: 36px; height: 36px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--accent-soft); color: var(--accent);
+      flex-shrink: 0;
+    }
+    .modal-icon svg { width: 18px; height: 18px; }
+    .modal-title-wrap { flex: 1; min-width: 0; }
+    .modal-title { font-size: 15px; font-weight: 600; color: var(--fg); }
+    .modal-sub { font-size: 12px; color: var(--muted); margin-top: 2px; line-height: 1.5; }
+
+    .modal-body { padding: 16px 20px; }
+    .goal-textarea {
+      width: 100%; min-height: 96px;
+      padding: 12px 14px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--fg);
+      font-size: 13px; line-height: 1.6;
+      resize: vertical;
+      outline: none;
+      transition: border-color 150ms steps(2, end), box-shadow 150ms steps(2, end);
+    }
+    .goal-textarea:focus {
+      border-color: var(--accent);
+      box-shadow: var(--bevel-sunken);
+    }
+
+    .modal-foot {
+      display: flex; align-items: center; gap: 8px; justify-content: flex-end;
+      padding: 12px 20px 16px;
+      border-top: 1px solid var(--border-soft);
+      background: var(--surface-2);
+    }
+
+    /* ─── Goal indicator pill (in input area) ──────────────── */
+    .goal-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 5px 8px 5px 10px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 2px solid var(--border);
+      font-size: 12px; font-weight: 500;
+      max-width: 100%;
+    }
+    .goal-pill svg.ic { width: 13px; height: 13px; flex-shrink: 0; }
+    .goal-pill .label {
+      font-family: var(--font-mono); font-size: 10px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      opacity: 0.8;
+    }
+    .goal-pill .text {
+      color: var(--accent);
+      font-weight: 500;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      max-width: 280px;
+    }
+    .goal-pill .x {
+      width: 16px; height: 16px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: transparent; border: none; cursor: pointer;
+      color: var(--accent);
+      transition: background 150ms steps(2, end), color 150ms steps(2, end);
+    }
+    .goal-pill .x:hover { background: var(--accent); color: var(--accent-on); }
+    .goal-pill .x svg { width: 10px; height: 10px; }
+
+    /* ─── Context popup (上下文使用) ────────────────────────── */
+    .ctx-popup {
+      position: relative;
+      width: 100%;
+      max-width: 360px;
+      background: var(--surface);
+      border: 2px solid var(--border-strong);
+      box-shadow: var(--shadow-overlay);
+      overflow: hidden;
+      animation: sheetIn 280ms steps(4, end) both;
+    }
+    .ctx-head {
+      display: flex; align-items: center; gap: 10px;
+      padding: 14px 16px 10px;
+    }
+    .ctx-title { flex: 1; font-size: 14px; font-weight: 600; color: var(--fg); }
+    .ctx-close {
+      width: 26px; height: 26px;
+      display: inline-flex; align-items: center; justify-content: center;
+      border: none; background: transparent;
+      color: var(--muted); cursor: pointer;
+      transition: background 150ms steps(2, end), color 150ms steps(2, end);
+    }
+    .ctx-close:hover { background: var(--surface-2); color: var(--fg); }
+    .ctx-close svg { width: 14px; height: 14px; }
+
+    .ctx-body { padding: 4px 16px 14px; }
+    .ctx-value-row {
+      display: flex; align-items: center; gap: 10px;
+      margin-bottom: 10px;
+    }
+    .ctx-value {
+      font-family: var(--font-mono);
+      font-size: 13px; font-weight: 500;
+      color: var(--fg);
+    }
+    .ctx-value .total { color: var(--meta); }
+    .ctx-pct {
+      margin-left: auto;
+      font-family: var(--font-mono);
+      font-size: 12px; font-weight: 600;
+      color: var(--accent);
+      padding: 2px 8px;
+      background: var(--accent-soft);
+    }
+    .ctx-bar {
+      height: 8px;
+      background: var(--border-soft);
+      overflow: hidden;
+    }
+    .ctx-bar .fill {
+      height: 100%;
+      background: repeating-linear-gradient(90deg, var(--accent) 0 6px, transparent 6px 8px);
+      transition: width 350ms steps(3, end);
+    }
+
+    .ctx-foot {
+      display: flex; justify-content: flex-end;
+      padding: 10px 16px 14px;
+      border-top: 1px solid var(--border-soft);
+      background: var(--surface-2);
+    }
+
+    /* ─── File chips (attachment bar above composer) ───────── */
+    .file-chip-bar {
+      display: flex; flex-wrap: wrap; gap: 6px;
+      padding: 8px 10px;
+      background: var(--surface-2);
+      margin-bottom: 8px;
+    }
+    .file-chip {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 4px 6px 4px 8px;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      font-size: 12px; color: var(--fg-2);
+      max-width: 240px;
+    }
+    .file-chip .thumb {
+      width: 18px; height: 18px;
+      flex-shrink: 0; overflow: hidden;
+      background: var(--surface-2);
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .file-chip .thumb.img {
+      background-size: cover; background-position: center;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' fill='%237fb069'/%3E%3Crect x='10' y='10' width='4' height='4' fill='%23fff'/%3E%3C/svg%3E");
+    }
+    .file-chip .thumb.folder { background: var(--accent-soft); color: var(--accent); }
+    .file-chip .thumb.code { background: var(--warn-soft); color: var(--warn); }
+    .file-chip .thumb.doc { background: var(--danger-soft); color: var(--danger); }
+    .file-chip .name {
+      font-family: var(--font-mono); font-size: 11px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      max-width: 160px;
+    }
+    .file-chip .x {
+      width: 16px; height: 16px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: transparent; border: none; cursor: pointer;
+      color: var(--meta);
+      transition: background 150ms steps(2, end), color 150ms steps(2, end);
+    }
+    .file-chip .x:hover { background: var(--surface-2); color: var(--fg); }
+    .file-chip .x svg { width: 10px; height: 10px; }
+
+    /* ─── Queue input (LLM 生成中排队) ─────────────────────── */
+    /* 会话区底部、composer 上方。LLM 生成中用户输入进入排队，
+       本轮完成后自动发送。每条排队项的文本区本身是可编辑输入框，
+       取消排队使用垃圾桶图标。使用 warn 色系区分于活跃 composer（accent）。 */
+    .queue-area {
+      display: flex; flex-direction: column; gap: 8px;
+      width: 100%;
+      margin-bottom: 10px;
+    }
+    .queue-item {
+      position: relative;
+      display: flex; flex-direction: column; gap: 8px;
+      padding: 10px 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--warn);
+      animation: queueIn 280ms steps(4, end) both;
+    }
+    @keyframes queueIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .queue-head {
+      display: flex; align-items: center; gap: 8px;
+    }
+    .queue-status {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 3px 9px 3px 8px;
+      background: var(--warn-soft);
+      border: 2px solid var(--warn);
+      color: var(--warn);
+      font-size: 10px; font-weight: 600;
+      letter-spacing: 0.04em; text-transform: uppercase;
+      font-family: var(--font-mono);
+    }
+    .queue-status .pulse {
+      width: 5px; height: 5px;
+      background: var(--warn);
+      animation: queuePulse 1.4s steps(1, end) infinite;
+    }
+    @keyframes queuePulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+    .queue-pos {
+      font-family: var(--font-mono);
+      font-size: 10px; color: var(--meta);
+      letter-spacing: 0.04em;
+      font-weight: 500;
+    }
+    .queue-auto {
+      margin-left: auto;
+      font-size: 10px; color: var(--meta);
+      letter-spacing: 0.02em;
+    }
+    #scene-queue, #scene-subagent { scroll-margin-top: 84px; }
+    .queue-item { container-type: inline-size; }
+    .queue-head { flex-wrap: wrap; }
+    .queue-head .queue-cancel { padding: 0; }
+    .queue-head .queue-cancel svg { width: 16px; height: 16px; flex: none; }
+    @container (max-width: 355px) {
+      .queue-head .queue-auto { order: 1; width: 100%; margin: 0; }
+      .queue-send-now { margin-left: auto; }
+    }
+    .queue-status, .queue-auto { font: 12px var(--font-ui); }
+    .queue-pos { font-size: 12px; }
+    .queue-send-now, .agent-link {
+      display: inline-flex; align-items: center; gap: 8px; padding: 6px 10px;
+      background: var(--accent-soft); border: 1px solid var(--accent); color: var(--accent);
+      font: 600 13px/16px var(--font-ui); text-decoration: none; cursor: pointer;
+      box-shadow: var(--bevel-raised), 2px 2px 0 var(--ink);
+    }
+    .queue-send-now:not(:disabled):hover, .agent-link:hover { background: var(--accent); color: var(--accent-on); }
+    .queue-send-now:not(:disabled):active, .agent-link:active { transform: translate(1px,1px); box-shadow: var(--bevel-sunken); }
+    .queue-send-now:disabled { color: var(--muted); background: var(--surface); border-color: var(--border); cursor: default; box-shadow: none; }
+    .queue-area [role=log]:empty { display: none; }
+    .queue-receipt { border-left: 3px solid var(--violet); background: var(--surface); color: var(--fg); padding: 8px 12px; font: 14px/1.6 var(--font-ui); white-space: pre-wrap; overflow-wrap: anywhere; }
+    .queue-receipt b { display: block; color: var(--violet); font-size: 12px; }
+    .queue-send-error { font: 13px var(--font-ui); color: var(--danger); }
+    #scene-subagent .stage { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+    .queue-cancel {
+      width: 24px; height: 24px;
+      flex-shrink: 0;
+      display: inline-flex; align-items: center; justify-content: center;
+      border: 2px solid transparent;
+      background: transparent;
+      color: var(--muted); cursor: pointer;
+      transition: background 150ms steps(2, end), color 150ms steps(2, end), border-color 150ms steps(2, end);
+    }
+    .queue-cancel:hover {
+      background: var(--danger-soft);
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+    .queue-cancel svg { width: 14px; height: 14px; }
+
+    .queue-textarea {
+      width: 100%;
+      min-height: 36px;
+      padding: 8px 10px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--fg);
+      font-size: 13px; line-height: 1.55;
+      font-family: var(--font-ui);
+      resize: vertical;
+      outline: none;
+      transition: border-color 150ms steps(2, end), box-shadow 150ms steps(2, end);
+    }
+    .queue-textarea:focus {
+      border-color: var(--warn);
+      outline: 2px solid var(--warn);
+      outline-offset: 2px;
+      box-shadow: var(--bevel-sunken);
+    }
+    .queue-textarea::placeholder { color: var(--meta); }
+
+    /* ─── Responsive ───────────────────────────────────────── */
+    /* ─── Session right-click context menu (showcase) ─────── */
+    .ctx-menu {
+      position: relative;
+      width: 100%;
+      max-width: 220px;
+      padding: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-overlay);
+      animation: sheetIn 220ms steps(4, end) both;
+    }
+    .ctx-menu-item {
+      width: 100%;
+      display: flex; align-items: center; gap: 10px;
+      padding: 8px 10px;
+      border: none; background: transparent;
+      color: var(--fg-2);
+      font-size: 13px; font-weight: 500;
+      text-align: left; cursor: pointer;
+      transition: background 150ms steps(2, end), color 150ms steps(2, end);
+    }
+    .ctx-menu-item:hover,
+    .ctx-menu-item.hover {
+      background: var(--surface-2); color: var(--accent);
+    }
+    .ctx-menu-item svg {
+      width: 14px; height: 14px;
+      color: var(--muted); flex-shrink: 0;
+      transition: color 150ms steps(2, end);
+    }
+    .ctx-menu-item:hover svg,
+    .ctx-menu-item.hover svg { color: var(--accent); }
+
+    /* session row mock — for showing the menu anchored */
+    .session-stage {
+      position: relative;
+      width: 100%;
+      max-width: 280px;
+      padding: 14px;
+      background: var(--bg);
+      border: 1px dashed var(--border);
+    }
+    .session-mock {
+      display: flex; flex-direction: column; gap: 2px;
+      padding: 8px 10px 8px 13px;
+      background: transparent;
+      color: var(--fg-2);
+      position: relative;
+      cursor: default;
+    }
+    .session-mock.selected {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .session-mock.selected::before {
+      content: "";
+      position: absolute; left: 0; top: 8px; bottom: 8px;
+      width: 4px;
+      background: var(--accent);
+    }
+    .session-mock .t { font-size: 13px; font-weight: 500; }
+    .session-mock .s { font-size: 12px; color: var(--meta); }
+    .session-stage .ctx-menu {
+      position: absolute;
+      top: 52px; left: 130px;
+      max-width: 200px;
+    }
+
+    /* ─── Alert dialog (rename / inject) ──────────────────── */
+    .alert-input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--fg);
+      font-size: 13px; line-height: 1.55;
+      outline: none;
+      transition: border-color 150ms steps(2, end), box-shadow 150ms steps(2, end);
+    }
+    .alert-input::placeholder { color: var(--meta); }
+    .alert-input:focus {
+      border-color: var(--accent);
+      box-shadow: var(--bevel-sunken);
+    }
+    textarea.alert-input {
+      min-height: 84px; resize: vertical;
+    }
+
+    /* ─── Env panel mock (injected sessions showcase) ─────── */
+    .env-mock {
+      width: 100%;
+      max-width: 240px;
+      padding: 12px 14px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-raised);
+    }
+    .env-mock-head {
+      display: flex; align-items: center;
+      height: 28px;
+      font-size: 12px; font-weight: 600; color: var(--fg);
+    }
+    .env-mock-title {
+      margin-top: 12px;
+      font-size: 10px; font-weight: 600;
+      text-transform: uppercase; letter-spacing: 0.06em;
+      color: var(--meta);
+    }
+    .env-mock-title:first-of-type { margin-top: 0; }
+    .env-mock-branch {
+      display: flex; align-items: center; gap: 8px;
+      margin-top: 8px;
+      padding: 7px 9px;
+      border: 1px solid var(--border-soft);
+      background: var(--surface-2);
+      font-family: var(--font-mono);
+      font-size: 12px; font-weight: 600;
+      color: var(--fg);
+    }
+    .env-mock-branch svg { width: 13px; height: 13px; color: var(--accent); }
+    .injected-list {
+      display: flex; flex-direction: column; gap: 4px;
+      margin-top: 8px;
+    }
+    .injected-item {
+      display: flex; align-items: center; gap: 8px;
+      padding: 6px 8px 6px 10px;
+      border: 1px solid var(--border-soft);
+      background: var(--surface);
+      color: var(--fg-2);
+      font-size: 12px;
+      transition: background 150ms steps(2, end), border-color 150ms steps(2, end);
+    }
+    .injected-item:hover {
+      background: var(--surface-2);
+      border-color: var(--border);
+    }
+    .injected-item .dot {
+      width: 5px; height: 5px;
+      background: var(--accent); opacity: 0.75;
+      flex-shrink: 0;
+    }
+    .injected-item .name {
+      flex: 1; min-width: 0;
+      font-weight: 500;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .injected-item .x {
+      width: 16px; height: 16px;
+      flex-shrink: 0;
+      display: inline-flex; align-items: center; justify-content: center;
+      border: none;
+      background: transparent; color: var(--meta);
+      cursor: pointer;
+      transition: background 150ms steps(2, end), color 150ms steps(2, end);
+    }
+    .injected-item .x:hover {
+      background: var(--surface-2);
+      color: var(--fg);
+    }
+    .injected-item .x svg { width: 10px; height: 10px; }
+    .injected-more {
+      padding: 4px 9px 2px;
+      border: none; background: transparent;
+      color: var(--meta); font-size: 11px;
+      text-align: left; cursor: pointer;
+      transition: color 150ms steps(2, end);
+    }
+    .injected-more:hover { color: var(--accent); }
+    .env-mock-todo {
+      margin-top: 8px;
+      padding: 6px 9px;
+      border: 1px solid var(--border-soft);
+      background: var(--surface);
+      font-size: 12px; color: var(--fg-2);
+    }
+
+    @media (max-width: 880px) {
+      .scene-grid { grid-template-columns: 1fr; }
+      .page-header { padding: 12px 16px; }
+      main { padding: 32px 16px 64px; }
+      .scene-head { flex-wrap: wrap; }
+      .scene-head .desc { margin-left: 0; text-align: left; }
+    }
+      body .page-header{display:flex;align-items:center;background:var(--rail);border-bottom:1px solid var(--border);height:64px}.page-header .brand a{display:flex}.page-header .brand .sub{font:14px var(--font-ui);color:var(--muted)}.page-header .theme-toggle{background:var(--surface-2);color:var(--fg)}.scene .scene-head{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--border);padding-bottom:16px}.scene .scene-num{display:grid;place-items:center;background:var(--accent-soft);border:1px solid var(--accent);box-shadow:var(--shadow-raised);min-width:36px;height:32px}.scene .scene-head h2{font:600 18px var(--font-ui)}.scene .stage{background:var(--rail);padding:20px}.scene .demo-label{background:var(--surface-2);color:var(--fg-2);padding:12px 16px;font-size:14px}.scene .mock-pill{font-size:12px}.scene .sheet-btn{font-size:13px;min-height:32px}.scene .mock-input{font:15px/1.75 var(--font-ui)}.scene .sheet-body{font-size:14px}.scene .modal-head,.scene .ctx-head{background:var(--accent-soft);color:var(--accent)}.scene .scene-head .desc{font-size:13px}.scene .mock-row{gap:8px;flex-wrap:wrap}
+  </style>
+</head>
+<body data-od-id="components-page">
+  <div>
+    <header class="page-header" data-od-id="page-header">
+      <div class="brand">
+        <a href="index.html" aria-label="返回聊天"><img class="wave-logo" src="assets/icons/wave-type.svg" alt="Code Wave"></a> <span class="sub">/ 组件场景</span>
+      </div>
+      <button class="theme-toggle" id="themeToggle" data-od-id="theme-toggle" aria-label="切换主题">
+        <svg id="iconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <svg id="iconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </button>
+    </header>
+
+    <main>
+      <div data-od-id="intro" style="margin-bottom:48px">
+        <h1 style="margin:0 0 8px;font-size:24px;font-weight:700;letter-spacing:-0.01em;color:var(--fg)">会话组件与交互状态</h1>
+        <p style="margin:0;color:var(--muted);font-size:13px;max-width:680px">八组状态样例 · 审批、目标、附件、上下文、排队消息、历史会话、环境面板与子代理。</p>
+      </div>
+
+      <!-- ─── Scene 01 · Approval actionSheet ──────────────────── -->
+      <section class="scene" id="scene-approval" data-od-id="scene-approval">
+        <div class="scene-head">
+          <span class="scene-num">01</span>
+          <h2>审批 actionSheet</h2>
+          <span class="desc">浮在 composer 上方。工具审批处理命令授权；计划审批处理代码变更批准。两者共用同一壳层，支持自定义反馈。</span>
+        </div>
+        <div class="scene-grid">
+
+          <!-- Tool approval -->
+          <div class="demo" data-od-id="approval-tool">
+            <div class="demo-label">工具审批 · pwd</div>
+            <div class="stage">
+              <div class="action-sheet" data-od-id="tool-sheet">
+                <div class="sheet-head">
+                  <div class="sheet-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                  </div>
+                  <div class="sheet-title-wrap">
+                    <div class="sheet-title">工具审批</div>
+                    <div class="sheet-sub">Agent 准备执行 shell 命令</div>
+                  </div>
+                  <button class="sheet-close" aria-label="关闭">
+                    <svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 3h3v3H3z M6 6h3v3H6z M9 9h3v3H9z M12 12h3v3h-3z M15 15h3v3h-3z M18 18h3v3h-3z M18 3h3v3h-3z M15 6h3v3h-3z M6 15h3v3H6z M3 18h3v3H3z"/></svg>
+                  </button>
+                </div>
+                <div class="sheet-body">
+                  <div class="cmd-block">
+                    <div class="cmd-line">
+                      <span class="cmd-name">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+                        pwd
+                      </span>
+                      <span class="cmd-tags">
+                        <span class="cmd-tag">bash</span>
+                        <span class="cmd-tag">read-shell</span>
+                      </span>
+                    </div>
+                    <div class="cmd-param">{"command": "pwd"}</div>
+                  </div>
+                  <div class="feedback">
+                    <button class="feedback-toggle" data-toggle="feedback-tool">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                      添加自定义反馈（可选）
+                      <svg class="chev" viewBox="0 0 24 24"><path fill="currentColor" d="M3 6h3v3H3z M6 9h3v3H6z M9 12h3v3H9z M12 12h3v3h-3z M15 9h3v3h-3z M18 6h3v3h-3z"/></svg>
+                    </button>
+                    <div class="feedback-input" id="feedback-tool" style="display:none">
+                      <textarea placeholder="例如：仅在项目目录内允许执行；或说明拒绝原因…"></textarea>
+                    </div>
+                  </div>
+                </div>
+                <div class="sheet-actions">
+                  <button class="sheet-btn primary">
+                    <svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 12h3v3H3z M6 15h3v3H6z M9 18h3v3H9z M12 15h3v3h-3z M15 12h3v3h-3z M18 9h3v3h-3z M18 6h3v3h-3z"/></svg>
+                    允许一次
+                  </button>
+                  <button class="sheet-btn secondary">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 12.5c0 4-3.5 7.5-7.5 7.5S3 16.5 3 12.5 6.5 5 10.5 5c1.5 0 3 .5 4 1.5"/><path d="M15 5l-1 4-4 1"/></svg>
+                    始终允许
+                  </button>
+                  <button class="sheet-btn ghost">
+                    <svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 3h3v3H3z M6 6h3v3H6z M9 9h3v3H9z M12 12h3v3h-3z M15 15h3v3h-3z M18 18h3v3h-3z M18 3h3v3h-3z M15 6h3v3h-3z M6 15h3v3H6z M3 18h3v3H3z"/></svg>
+                    拒绝一次
+                  </button>
+                  <button class="sheet-btn danger-soft">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M4.93 4.93l14.14 14.14"/></svg>
+                    始终拒绝
+                  </button>
+                </div>
+              </div>
+
+              <div class="mock-composer">
+                <div class="mock-row">
+                  <span class="mock-pill">Build</span>
+                  <span class="mock-pill">Plan</span>
+                  <span class="mock-pill on">Approval</span>
+                  <span class="mock-pill">Yolo</span>
+                </div>
+                <div class="mock-row">
+                  <button class="mock-attach" aria-label="附件">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                  </button>
+                  <div class="mock-input">给 DEFAULT_AGENT_ID 加上 JSDoc 注释…</div>
+                  <div class="mock-send">
+                    <svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 3h3v3H3z M6 3h3v3H6z M9 3h3v3H9z M12 3h3v3h-3z M15 3h3v3h-3z M6 6h3v3H6z M9 6h3v3H9z M12 6h3v3h-3z M15 6h3v3h-3z M9 9h3v3H9z M12 9h3v3h-3z M15 9h3v3h-3z M12 12h3v3h-3z M15 12h3v3h-3z M15 15h3v3h-3z M3 6h3v3H3z M3 9h3v3H3z"/></svg>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Plan approval -->
+          <div class="demo" data-od-id="approval-plan">
+            <div class="demo-label">计划审批 · add-default-agent-doc</div>
+            <div class="stage">
+              <div class="action-sheet" data-od-id="plan-sheet">
+                <div class="sheet-head">
+                  <div class="sheet-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 4h6M9 12h6M9 16h4"/></svg>
+                  </div>
+                  <div class="sheet-title-wrap">
+                    <div class="sheet-title">计划审批</div>
+                    <div class="sheet-sub">审查并批准 Agent 的实施方案</div>
+                  </div>
+                  <button class="sheet-close" aria-label="关闭">
+                    <svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 3h3v3H3z M6 6h3v3H6z M9 9h3v3H9z M12 12h3v3h-3z M15 15h3v3h-3z M18 18h3v3h-3z M18 3h3v3h-3z M15 6h3v3h-3z M6 15h3v3H6z M3 18h3v3H3z"/></svg>
+                  </button>
+                </div>
+                <div class="sheet-body">
+                  <div class="plan-name">
+                    <span class="plan-icon">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+                    </span>
+                    add-default-agent-doc
+                  </div>
+                  <p class="plan-desc">在 <code>src/shared/contracts/ipc.ts</code> 中为 <code>DEFAULT_AGENT_ID</code> 常量补充 JSDoc 注释，说明其作为兜底 agent 的用途。无副作用，typecheck 已验证。</p>
+                  <div class="feedback">
+                    <button class="feedback-toggle" data-toggle="feedback-plan">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                      添加自定义反馈（可选）
+                      <svg class="chev" viewBox="0 0 24 24"><path fill="currentColor" d="M3 6h3v3H3z M6 9h3v3H6z M9 12h3v3H9z M12 12h3v3h-3z M15 9h3v3h-3z M18 6h3v3h-3z"/></svg>
+                    </button>
+                    <div class="feedback-input" id="feedback-plan" style="display:none">
+                      <textarea placeholder="例如：希望同时补充另一个常量的注释…"></textarea>
+                    </div>
+                  </div>
+                </div>
+                <div class="sheet-actions tri">
+                  <button class="sheet-btn primary">
+                    <svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 12h3v3H3z M6 15h3v3H6z M9 18h3v3H9z M12 15h3v3h-3z M15 12h3v3h-3z M18 9h3v3h-3z M18 6h3v3h-3z"/></svg>
+                    批准
+                  </button>
+                  <button class="sheet-btn danger-soft">
+                    <svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 3h3v3H3z M6 6h3v3H6z M9 9h3v3H9z M12 12h3v3h-3z M15 15h3v3h-3z M18 18h3v3h-3z M18 3h3v3h-3z M15 6h3v3h-3z M6 15h3v3H6z M3 18h3v3H3z"/></svg>
+                    拒绝
+                  </button>
+                  <button class="sheet-btn ghost">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                    仅反馈
+                  </button>
+                </div>
+              </div>
+
+              <div class="mock-composer">
+                <div class="mock-row">
+                  <span class="mock-pill">Build</span>
+                  <span class="mock-pill">Plan</span>
+                  <span class="mock-pill on">Approval</span>
+                  <span class="mock-pill">Yolo</span>
+                </div>
+                <div class="mock-row">
+                  <button class="mock-attach" aria-label="附件">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                  </button>
+                  <div class="mock-input">给 DEFAULT_AGENT_ID 加上 JSDoc 注释…</div>
+                  <div class="mock-send">
+                    <svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 3h3v3H3z M6 3h3v3H6z M9 3h3v3H9z M12 3h3v3h-3z M15 3h3v3h-3z M6 6h3v3H6z M9 6h3v3H9z M12 6h3v3h-3z M15 6h3v3h-3z M9 9h3v3H9z M12 9h3v3h-3z M15 9h3v3h-3z M12 12h3v3h-3z M15 12h3v3h-3z M15 15h3v3h-3z M3 6h3v3H3z M3 9h3v3H3z"/></svg>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ─── Scene 02 · Goal setter + indicator ─────────────── -->
+      <section class="scene" id="scene-goal" data-od-id="scene-goal">
+        <div class="scene-head">
+          <span class="scene-num">02</span>
+          <h2>目标设定 + 输入区指示</h2>
+          <span class="desc">弹窗确认目标后，输入区上方出现一个目标 pill 作为本次会话的目标指示。不在会话区单独出卡片。</span>
+        </div>
+        <div class="scene-grid">
+
+          <!-- Goal setter modal -->
+          <div class="demo" data-od-id="goal-setter">
+            <div class="demo-label">设置目标弹窗</div>
+            <div class="modal-stage">
+              <div class="modal-backdrop"></div>
+              <div class="modal" data-od-id="goal-modal">
+                <div class="modal-head">
+                  <div class="modal-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+                  </div>
+                  <div class="modal-title-wrap">
+                    <div class="modal-title">设置会话目标</div>
+                    <div class="modal-sub">描述本次 Agent 应完成的目标。</div>
+                  </div>
+                  <button class="sheet-close" aria-label="关闭">
+                    <svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 3h3v3H3z M6 6h3v3H6z M9 9h3v3H9z M12 12h3v3h-3z M15 15h3v3h-3z M18 18h3v3h-3z M18 3h3v3h-3z M15 6h3v3h-3z M6 15h3v3H6z M3 18h3v3H3z"/></svg>
+                  </button>
+                </div>
+                <div class="modal-body">
+                  <textarea class="goal-textarea" data-od-id="goal-input">把 Code Wave 的图标资源整理到 assets/icons 目录下。</textarea>
+                </div>
+                <div class="modal-foot">
+                  <button class="sheet-btn ghost" style="padding:7px 14px">取消</button>
+                  <button class="sheet-btn primary" style="padding:7px 16px">
+                    <svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 12h3v3H3z M6 15h3v3H6z M9 18h3v3H9z M12 15h3v3h-3z M15 12h3v3h-3z M18 9h3v3h-3z M18 6h3v3h-3z"/></svg>
+                    确认
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Goal indicator in input area -->
+          <div class="demo" data-od-id="goal-input-area">
+            <div class="demo-label">输入区 · 目标已设置</div>
+            <div class="stage">
+              <div class="mock-composer">
+                <div class="mock-row">
+                  <span class="mock-pill">Build</span>
+                  <span class="mock-pill">Plan</span>
+                  <span class="mock-pill on">Goal</span>
+                  <span class="mock-pill">Approval</span>
+                  <span class="mock-pill">Yolo</span>
+                </div>
+                <div data-od-id="goal-pill-row" style="display:flex;flex-wrap:wrap;gap:6px">
+                  <span class="goal-pill" data-od-id="goal-pill-1">
+                    <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+                    <span class="label">目标</span>
+                    <span class="text">把 Code Wave 的图标资源整理到 assets/icons 目录下</span>
+                    <button class="x" aria-label="清除目标">
+                      <svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 3h3v3H3z M6 6h3v3H6z M9 9h3v3H9z M12 12h3v3h-3z M15 15h3v3h-3z M18 18h3v3h-3z M18 3h3v3h-3z M15 6h3v3h-3z M6 15h3v3H6z M3 18h3v3H3z"/></svg>
+                    </button>
+                  </span>
+                </div>
+                <div class="mock-row">
+                  <button class="mock-attach" aria-label="附件">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                  </button>
+                  <div class="mock-input">按目标推进…</div>
+                  <div class="mock-send">
+                    <svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 3h3v3H3z M6 3h3v3H6z M9 3h3v3H9z M12 3h3v3h-3z M15 3h3v3h-3z M6 6h3v3H6z M9 6h3v3H9z M12 6h3v3h-3z M15 6h3v3h-3z M9 9h3v3H9z M12 9h3v3h-3z M15 9h3v3h-3z M12 12h3v3h-3z M15 12h3v3h-3z M15 15h3v3h-3z M3 6h3v3H3z M3 9h3v3H3z"/></svg>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ─── Scene 03 · Attachment chip bar ─────────────────── -->
+      <section class="scene" id="scene-file" data-od-id="scene-file">
+        <div class="scene-head">
+          <span class="scene-num">03</span>
+          <h2>附件 chip 栏</h2>
+          <span class="desc">输入区上方的已选附件 chip 栏。可单独移除。附件不进入会话区，不转换为卡片。</span>
+        </div>
+        <div class="scene-grid single">
+          <div class="demo" data-od-id="file-chips">
+            <div class="demo-label">输入区 · 已选附件</div>
+            <div class="stage">
+              <div class="mock-composer">
+                <div class="mock-row">
+                  <span class="mock-pill">Build</span>
+                  <span class="mock-pill">Plan</span>
+                  <span class="mock-pill on">Goal</span>
+                  <span class="mock-pill">Approval</span>
+                  <span class="mock-pill">Yolo</span>
+                </div>
+                <div class="file-chip-bar" data-od-id="chip-bar">
+                  <span class="file-chip">
+                    <span class="thumb folder">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+                    </span>
+                    <span class="name">output/</span>
+                    <button class="x" aria-label="移除"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 3h3v3H3z M6 6h3v3H6z M9 9h3v3H9z M12 12h3v3h-3z M15 15h3v3h-3z M18 18h3v3h-3z M18 3h3v3h-3z M15 6h3v3h-3z M6 15h3v3H6z M3 18h3v3H3z"/></svg></button>
+                  </span>
+                  <span class="file-chip">
+                    <span class="thumb img"></span>
+                    <span class="name">iShot_2026-07-11_14.04.20.png</span>
+                    <button class="x" aria-label="移除"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 3h3v3H3z M6 6h3v3H6z M9 9h3v3H9z M12 12h3v3h-3z M15 15h3v3h-3z M18 18h3v3h-3z M18 3h3v3h-3z M15 6h3v3h-3z M6 15h3v3H6z M3 18h3v3H3z"/></svg></button>
+                  </span>
+                  <span class="file-chip">
+                    <span class="thumb img"></span>
+                    <span class="name">iShot_2026-07-11_14.04.27.png</span>
+                    <button class="x" aria-label="移除"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 3h3v3H3z M6 6h3v3H6z M9 9h3v3H9z M12 12h3v3h-3z M15 15h3v3h-3z M18 18h3v3h-3z M18 3h3v3h-3z M15 6h3v3h-3z M6 15h3v3H6z M3 18h3v3H3z"/></svg></button>
+                  </span>
+                  <span class="file-chip">
+                    <span class="thumb code">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                    </span>
+                    <span class="name">ipc.ts</span>
+                    <button class="x" aria-label="移除"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 3h3v3H3z M6 6h3v3H6z M9 9h3v3H9z M12 12h3v3h-3z M15 15h3v3h-3z M18 18h3v3h-3z M18 3h3v3h-3z M15 6h3v3h-3z M6 15h3v3H6z M3 18h3v3H3z"/></svg></button>
+                  </span>
+                  <span class="file-chip">
+                    <span class="thumb doc">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                    </span>
+                    <span class="name">brand-spec.md</span>
+                    <button class="x" aria-label="移除"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 3h3v3H3z M6 6h3v3H6z M9 9h3v3H9z M12 12h3v3h-3z M15 15h3v3h-3z M18 18h3v3h-3z M18 3h3v3h-3z M15 6h3v3h-3z M6 15h3v3H6z M3 18h3v3H3z"/></svg></button>
+                  </span>
+                </div>
+                <div class="mock-row">
+                  <button class="mock-attach" aria-label="附件">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                  </button>
+                  <div class="mock-input">参考这些截图与文件…</div>
+                  <div class="pixel-select mock-select" aria-label="模型">
+                    <button type="button" class="pixel-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="模型" data-selected="火山/deepseek-v4-pro">
+                      <span class="pixel-select-value">火山/deepseek-v4-pro</span>
+                      <svg class="pixel-select-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" shape-rendering="crispEdges" stroke-linecap="butt" stroke-linejoin="miter"><path d="M6 9 12 15 18 9"/></svg>
+                    </button>
+                    <div class="pixel-select-menu" role="listbox">
+                      <button class="pixel-select-item is-active" role="option" aria-selected="true" data-value="火山/deepseek-v4-pro" aria-label="模型">火山/deepseek-v4-pro</button>
+                    </div>
+                  </div>
+                  <div class="pixel-select mock-select" aria-label="质量">
+                    <button type="button" class="pixel-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="质量" data-selected="超高">
+                      <span class="pixel-select-value">超高</span>
+                      <svg class="pixel-select-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" shape-rendering="crispEdges" stroke-linecap="butt" stroke-linejoin="miter"><path d="M6 9 12 15 18 9"/></svg>
+                    </button>
+                    <div class="pixel-select-menu" role="listbox">
+                      <button class="pixel-select-item is-active" role="option" aria-selected="true" data-value="超高" aria-label="质量">超高</button>
+                    </div>
+                  </div>
+                  <div class="mock-send">
+                    <svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 3h3v3H3z M6 3h3v3H6z M9 3h3v3H9z M12 3h3v3h-3z M15 3h3v3h-3z M6 6h3v3H6z M9 6h3v3H9z M12 6h3v3h-3z M15 6h3v3h-3z M9 9h3v3H9z M12 9h3v3h-3z M15 9h3v3h-3z M12 12h3v3h-3z M15 12h3v3h-3z M15 15h3v3h-3z M3 6h3v3H3z M3 9h3v3H3z"/></svg>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ─── Scene 04 · Context info popup ─────────────────── -->
+      <section class="scene" id="scene-context" data-od-id="scene-context">
+        <div class="scene-head">
+          <span class="scene-num">04</span>
+          <h2>上下文信息弹窗</h2>
+          <span class="desc">点击 composer 上的上下文信息后弹出。显示当前会话的上下文使用量与压缩入口。</span>
+        </div>
+        <div class="scene-grid single">
+          <div class="demo" data-od-id="context-popup-demo">
+            <div class="demo-label">上下文使用 · 5%</div>
+            <div class="stage" style="padding-top:24px;display:flex;justify-content:center">
+              <div class="ctx-popup" data-od-id="context-popup">
+                <div class="ctx-head">
+                  <div class="ctx-title">上下文使用</div>
+                  <button class="ctx-close" aria-label="关闭">
+                    <svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 3h3v3H3z M6 6h3v3H6z M9 9h3v3H9z M12 12h3v3h-3z M15 15h3v3h-3z M18 18h3v3h-3z M18 3h3v3h-3z M15 6h3v3h-3z M6 15h3v3H6z M3 18h3v3H3z"/></svg>
+                  </button>
+                </div>
+                <div class="ctx-body">
+                  <div class="ctx-value-row">
+                    <span class="ctx-value">49.6K <span class="total">/ 1000.0K</span></span>
+                    <span class="ctx-pct">5%</span>
+                  </div>
+                  <div class="ctx-bar"><div class="fill" style="width:5%"></div></div>
+                </div>
+                <div class="ctx-foot">
+                  <button class="sheet-btn ghost" style="padding:7px 14px">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8"/><path d="m9 14 3-3 3 3"/><path d="M12 11v9"/></svg>
+                    压缩
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ─── Scene 05 · Queue input (LLM 生成中排队) ─────────── -->
+      <section class="scene" id="scene-queue" data-od-id="scene-queue">
+        <div class="scene-head">
+          <span class="scene-num">05</span>
+          <h2>排队输入</h2>
+          <span class="desc">生成期间可直接编辑排队内容。点击「立即发送」将该条消息送入当前轮次，其余消息仍按顺序自动发送。</span>
+        </div>
+        <div class="scene-grid">
+
+          <!-- Demo A: single queued item -->
+          <div class="demo" data-od-id="queue-single">
+            <div class="demo-label">排队中 · 1 条</div>
+            <div class="stage">
+              <div class="queue-area" data-od-id="queue-area-1">
+                <div class="queue-item" data-od-id="queue-item-1">
+                  <div class="queue-head">
+                    <span class="queue-status">
+                      <span class="pulse"></span>
+                      排队中
+                    </span>
+                    <span class="queue-pos">#1</span>
+                    <span class="queue-auto">本轮完成后自动发送</span>
+                    <button type="button" class="queue-send-now">立即发送</button>
+                    <button class="queue-cancel" data-od-id="queue-cancel-1" aria-label="取消排队">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-2 14a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg>
+                    </button>
+                  </div>
+                  <textarea class="queue-textarea" data-od-id="queue-text-1" placeholder="排队内容…">生成完成后，把 ipc.ts 里的 DEFAULT_AGENT_ID 也加上相同的 JSDoc 注释格式。</textarea>
+                </div>
+              </div>
+              <div class="mock-composer">
+                <div class="mock-row">
+                  <span class="mock-pill">Build</span>
+                  <span class="mock-pill on">Generating</span>
+                  <span class="mock-pill">Plan</span>
+                  <span class="mock-pill">Approval</span>
+                </div>
+                <div class="mock-row">
+                  <button class="mock-attach" aria-label="附件">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                  </button>
+                  <div class="mock-input">回车加入排队…</div>
+                  <div class="mock-send" style="background:var(--warn)">
+                    <svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 3h3v3H3z M6 3h3v3H6z M9 3h3v3H9z M12 3h3v3h-3z M15 3h3v3h-3z M6 6h3v3H6z M9 6h3v3H9z M12 6h3v3h-3z M15 6h3v3h-3z M9 9h3v3H9z M12 9h3v3h-3z M15 9h3v3h-3z M12 12h3v3h-3z M15 12h3v3h-3z M15 15h3v3h-3z M3 6h3v3H3z M3 9h3v3H3z"/></svg>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Demo B: multiple queued items -->
+          <div class="demo" data-od-id="queue-multi">
+            <div class="demo-label">排队中 · 3 条（按顺序发送）</div>
+            <div class="stage">
+              <div class="queue-area" data-od-id="queue-area-multi">
+                <div class="queue-item" data-od-id="queue-item-2">
+                  <div class="queue-head">
+                    <span class="queue-status">
+                      <span class="pulse"></span>
+                      排队中
+                    </span>
+                    <span class="queue-pos">#1</span>
+                    <span class="queue-auto">自动发送</span>
+                    <button type="button" class="queue-send-now">立即发送</button>
+                    <button class="queue-cancel" aria-label="取消排队">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-2 14a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg>
+                    </button>
+                  </div>
+                  <textarea class="queue-textarea">生成完成后，把 ipc.ts 里的 DEFAULT_AGENT_ID 也加上相同的 JSDoc 注释格式。</textarea>
+                </div>
+                <div class="queue-item" data-od-id="queue-item-3">
+                  <div class="queue-head">
+                    <span class="queue-status">
+                      <span class="pulse"></span>
+                      排队中
+                    </span>
+                    <span class="queue-pos">#2</span>
+                    <span class="queue-auto">自动发送</span>
+                    <button type="button" class="queue-send-now">立即发送</button>
+                    <button class="queue-cancel" aria-label="取消排队">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-2 14a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg>
+                    </button>
+                  </div>
+                  <textarea class="queue-textarea">另外检查一下 shared/contracts 下还有没有其他常量也需要补充注释。</textarea>
+                </div>
+                <div class="queue-item" data-od-id="queue-item-4">
+                  <div class="queue-head">
+                    <span class="queue-status">
+                      <span class="pulse"></span>
+                      排队中
+                    </span>
+                    <span class="queue-pos">#3</span>
+                    <span class="queue-auto">自动发送</span>
+                    <button type="button" class="queue-send-now">立即发送</button>
+                    <button class="queue-cancel" aria-label="取消排队">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-2 14a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg>
+                    </button>
+                  </div>
+                  <textarea class="queue-textarea">注释写完后跑一遍 typecheck，确认没有破坏现有类型。</textarea>
+                </div>
+              </div>
+              <div class="mock-composer">
+                <div class="mock-row">
+                  <span class="mock-pill">Build</span>
+                  <span class="mock-pill on">Generating</span>
+                  <span class="mock-pill">Plan</span>
+                  <span class="mock-pill">Approval</span>
+                </div>
+                <div class="mock-row">
+                  <button class="mock-attach" aria-label="附件">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                  </button>
+                  <div class="mock-input">回车加入排队…</div>
+                  <div class="mock-send" style="background:var(--warn)">
+                    <svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 3h3v3H3z M6 3h3v3H6z M9 3h3v3H9z M12 3h3v3h-3z M15 3h3v3h-3z M6 6h3v3H6z M9 6h3v3H9z M12 6h3v3h-3z M15 6h3v3h-3z M9 9h3v3H9z M12 9h3v3h-3z M15 9h3v3h-3z M12 12h3v3h-3z M15 12h3v3h-3z M15 15h3v3h-3z M3 6h3v3H3z M3 9h3v3H3z"/></svg>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ─── Scene 06 · History session right-click + alerts ── -->
+      <section class="scene" id="scene-history-ctx" data-od-id="scene-history-ctx">
+        <div class="scene-head">
+          <span class="scene-num">06</span>
+          <h2>历史会话右键 + 重命名 / 注入弹窗</h2>
+          <span class="desc">右键点击历史会话弹出菜单，提供「重命名会话」「注入到当前会话」两项。重命名走输入框 + 确定 / 取消；注入允许填重点，留空则取整段摘要。</span>
+        </div>
+        <div class="scene-grid">
+
+          <!-- Demo A: right-click context menu on a session -->
+          <div class="demo" data-od-id="history-ctx-menu">
+            <div class="demo-label">右键菜单 · 历史会话</div>
+            <div class="stage" style="padding-top:20px;display:flex;justify-content:center">
+              <div class="session-stage">
+                <div class="session-mock">
+                  <span class="t">这张图片有什么内容</span>
+                  <span class="s">7月8日 20:25</span>
+                </div>
+                <div class="session-mock selected">
+                  <span class="t">/skill:writing-plansdocs/…</span>
+                  <span class="s">7月9日 10:40</span>
+                </div>
+                <div class="ctx-menu" data-od-id="ctx-menu-demo">
+                  <button class="ctx-menu-item" type="button">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                    重命名会话
+                  </button>
+                  <button class="ctx-menu-item hover" type="button">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17H7A5 5 0 0 1 7 7h2"/><path d="M15 7h2a5 5 0 0 1 0 10h-2"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+                    注入到当前会话
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Demo B: rename alert -->
+          <div class="demo" data-od-id="history-rename-alert">
+            <div class="demo-label">重命名会话 · 弹窗</div>
+            <div class="modal-stage">
+              <div class="modal-backdrop"></div>
+              <div class="modal" data-od-id="rename-modal">
+                <div class="modal-head">
+                  <div class="modal-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                  </div>
+                  <div class="modal-title-wrap">
+                    <div class="modal-title">重命名会话</div>
+                    <div class="modal-sub">为该历史会话设置一个新的名称。</div>
+                  </div>
+                  <button class="sheet-close" aria-label="关闭">
+                    <svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 3h3v3H3z M6 6h3v3H6z M9 9h3v3H9z M12 12h3v3h-3z M15 15h3v3h-3z M18 18h3v3h-3z M18 3h3v3h-3z M15 6h3v3h-3z M6 15h3v3H6z M3 18h3v3H3z"/></svg>
+                  </button>
+                </div>
+                <div class="modal-body">
+                  <input class="alert-input" type="text" value="图标资源整理与底座设计" data-od-id="rename-input-demo" />
+                </div>
+                <div class="modal-foot">
+                  <button class="sheet-btn ghost" style="padding:7px 14px">取消</button>
+                  <button class="sheet-btn primary" style="padding:7px 16px">
+                    <svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 12h3v3H3z M6 15h3v3H6z M9 18h3v3H9z M12 15h3v3h-3z M15 12h3v3h-3z M18 9h3v3h-3z M18 6h3v3h-3z"/></svg>
+                    确定
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Demo C: inject alert -->
+          <div class="demo" data-od-id="history-inject-alert">
+            <div class="demo-label">注入到当前会话 · 弹窗</div>
+            <div class="modal-stage">
+              <div class="modal-backdrop"></div>
+              <div class="modal" data-od-id="inject-modal">
+                <div class="modal-head">
+                  <div class="modal-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17H7A5 5 0 0 1 7 7h2"/><path d="M15 7h2a5 5 0 0 1 0 10h-2"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+                  </div>
+                  <div class="modal-title-wrap">
+                    <div class="modal-title">注入到当前会话</div>
+                    <div class="modal-sub">输入重点内容，如果不输入，默认全内容摘要。</div>
+                  </div>
+                  <button class="sheet-close" aria-label="关闭">
+                    <svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 3h3v3H3z M6 6h3v3H6z M9 9h3v3H9z M12 12h3v3h-3z M15 15h3v3h-3z M18 18h3v3h-3z M18 3h3v3h-3z M15 6h3v3h-3z M6 15h3v3H6z M3 18h3v3H3z"/></svg>
+                  </button>
+                </div>
+                <div class="modal-body">
+                  <textarea class="alert-input" data-od-id="inject-input-demo">机器人头要完整底座，visor 改成微笑表情，海洋色系深浅两版</textarea>
+                </div>
+                <div class="modal-foot">
+                  <button class="sheet-btn ghost" style="padding:7px 14px">取消</button>
+                  <button class="sheet-btn primary" style="padding:7px 16px">
+                    <svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 12h3v3H3z M6 15h3v3H6z M9 18h3v3H9z M12 15h3v3h-3z M15 12h3v3h-3z M18 9h3v3h-3z M18 6h3v3h-3z"/></svg>
+                    确定
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ─── Scene 07 · Injected sessions in env panel ──────── -->
+      <section class="scene" id="scene-injected-env" data-od-id="scene-injected-env">
+        <div class="scene-head">
+          <span class="scene-num">07</span>
+          <h2>环境面板 · 注入的会话</h2>
+          <span class="desc">注入成功后会话名固定显示在右侧环境面板「分支」下方，只显示名称，可多条；超过 3 条自动折叠为「还有 N 项」。</span>
+        </div>
+        <div class="scene-grid">
+
+          <!-- Demo A: 1 injected -->
+          <div class="demo" data-od-id="injected-env-1">
+            <div class="demo-label">环境 · 已注入 1 条</div>
+            <div class="stage" style="padding-top:20px;display:flex;justify-content:center">
+              <div class="env-mock">
+                <div class="env-mock-head">环境</div>
+                <div class="env-mock-title">分支</div>
+                <div class="env-mock-branch">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="3" x2="6" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg>
+                  main
+                </div>
+                <div class="env-mock-title">注入的会话</div>
+                <div class="injected-list">
+                  <div class="injected-item">
+                    <span class="dot"></span>
+                    <span class="name">图标资源整理与底座设计</span>
+                    <button class="x" aria-label="移除注入">
+                      <svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 3h3v3H3z M6 6h3v3H6z M9 9h3v3H9z M12 12h3v3h-3z M15 15h3v3h-3z M18 18h3v3h-3z M18 3h3v3h-3z M15 6h3v3h-3z M6 15h3v3H6z M3 18h3v3H3z"/></svg>
+                    </button>
+                  </div>
+                </div>
+                <div class="env-mock-title">当前计划</div>
+                <div class="env-mock-todo">Read ipc.ts full content</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Demo B: 4 injected, collapsed -->
+          <div class="demo" data-od-id="injected-env-4">
+            <div class="demo-label">环境 · 已注入 4 条（折叠）</div>
+            <div class="stage" style="padding-top:20px;display:flex;justify-content:center">
+              <div class="env-mock">
+                <div class="env-mock-head">环境</div>
+                <div class="env-mock-title">分支</div>
+                <div class="env-mock-branch">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="3" x2="6" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg>
+                  main
+                </div>
+                <div class="env-mock-title">注入的会话</div>
+                <div class="injected-list">
+                  <div class="injected-item">
+                    <span class="dot"></span>
+                    <span class="name">图标资源整理与底座设计</span>
+                    <button class="x" aria-label="移除注入">
+                      <svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 3h3v3H3z M6 6h3v3H6z M9 9h3v3H9z M12 12h3v3h-3z M15 15h3v3h-3z M18 18h3v3h-3z M18 3h3v3h-3z M15 6h3v3h-3z M6 15h3v3H6z M3 18h3v3H3z"/></svg>
+                    </button>
+                  </div>
+                  <div class="injected-item">
+                    <span class="dot"></span>
+                    <span class="name">配色用 #0ea5e9 主色 + #38bdf8 辅色</span>
+                    <button class="x" aria-label="移除注入">
+                      <svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 3h3v3H3z M6 6h3v3H6z M9 9h3v3H9z M12 12h3v3h-3z M15 15h3v3h-3z M18 18h3v3h-3z M18 3h3v3h-3z M15 6h3v3h-3z M6 15h3v3H6z M3 18h3v3H3z"/></svg>
+                    </button>
+                  </div>
+                  <div class="injected-item">
+                    <span class="dot"></span>
+                    <span class="name">输入区 pill 不展开成卡片</span>
+                    <button class="x" aria-label="移除注入">
+                      <svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 3h3v3H3z M6 6h3v3H6z M9 9h3v3H9z M12 12h3v3h-3z M15 15h3v3h-3z M18 18h3v3h-3z M18 3h3v3h-3z M15 6h3v3h-3z M6 15h3v3H6z M3 18h3v3H3z"/></svg>
+                    </button>
+                  </div>
+                  <button class="injected-more" type="button">还有 1 项 · 展开</button>
+                </div>
+                <div class="env-mock-title">当前计划</div>
+                <div class="env-mock-todo">Read ipc.ts full content</div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <section class="scene" id="scene-subagent" data-od-id="scene-subagent">
+        <div class="scene-head">
+          <span class="scene-num">08</span><h2>子代理实时预览</h2>
+          <span class="desc">从会话卡片或环境面板打开 Reviewer。运行中可展开工具记录，完成或出错后可追加指令。</span>
+        </div>
+        <div class="demo">
+          <div class="demo-label">Reviewer · 检查图片消息与空内容分支</div>
+          <div class="stage">
+            <a class="agent-link" href="index.html#subagent">查看实时进度</a>
+            <a class="agent-link" href="index.html#subagent-completed">查看完成结果</a>
+            <a class="agent-link" href="index.html#subagent-error">查看出错状态</a>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function() {
+      // Theme toggle
+      var stored = localStorage.getItem('codewave-theme') || 'dark';
+      if (stored === 'dark' || (stored === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        document.getElementById('iconMoon').style.display = '';
+        document.getElementById('iconSun').style.display = 'none';
+      } else {
+        document.getElementById('iconMoon').style.display = 'none';
+        document.getElementById('iconSun').style.display = '';
+      }
+      document.getElementById('themeToggle').addEventListener('click', function() {
+        var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        if (isDark) {
+          document.documentElement.removeAttribute('data-theme');
+          localStorage.setItem('codewave-theme', 'light');
+          document.getElementById('iconMoon').style.display = 'none';
+          document.getElementById('iconSun').style.display = '';
+        } else {
+          document.documentElement.setAttribute('data-theme', 'dark');
+          localStorage.setItem('codewave-theme', 'dark');
+          document.getElementById('iconMoon').style.display = '';
+          document.getElementById('iconSun').style.display = 'none';
+        }
+      });
+
+      // Feedback collapsibles
+      document.querySelectorAll('.feedback-toggle').forEach(function(t) {
+        var id = t.getAttribute('data-toggle');
+        var panel = document.getElementById(id);
+        t.addEventListener('click', function() {
+          var open = t.classList.toggle('open');
+          if (panel) panel.style.display = open ? '' : 'none';
+        });
+      });
+
+      // Each stage represents an independent streaming conversation.
+      document.querySelectorAll('.queue-area').forEach(area => {
+        const label = area.closest('.demo').querySelector('.demo-label');
+        const history = document.createElement('div');
+        history.setAttribute('role', 'log');
+        area.prepend(history);
+        let sending = null;
+        function refresh() {
+          const items = area.querySelectorAll('.queue-item');
+          label.textContent = items.length ? `排队中 · ${items.length} 条` : '队列已空';
+          items.forEach((item, index) => {
+            const input = item.querySelector('textarea');
+            input.setAttribute('aria-label', `排队消息 ${index + 1}`);
+            item.querySelector('.queue-pos').textContent = `#${index + 1}`;
+            item.querySelector('.queue-auto').textContent = index ? '自动发送' : '本轮完成后自动发送';
+            const send = item.querySelector('.queue-send-now');
+            send.disabled = !!sending || !input.value.trim();
+            send.textContent = sending === item ? '发送中…' : '立即发送';
+          });
+        }
+        area.addEventListener('input', refresh);
+        area.addEventListener('click', event => {
+          const button = event.target.closest('button');
+          if (!button) return;
+          const item = button.closest('.queue-item');
+          if (button.matches('.queue-cancel')) {
+            item.remove();
+            refresh();
+            return;
+          }
+          const text = item.querySelector('textarea').value.trim();
+          if (sending || !text) return;
+          sending = item;
+          item.querySelector('[role=alert]')?.remove();
+          refresh();
+          setTimeout(() => {
+            sending = null;
+            if (item.isConnected) {
+              if (!navigator.onLine) {
+                const error = document.createElement('div');
+                error.className = 'queue-send-error';
+                error.setAttribute('role', 'alert');
+                error.textContent = '发送失败，请检查网络后重试。';
+                item.append(error);
+              } else {
+                const message = document.createElement('div');
+                message.className = 'queue-receipt';
+                const author = document.createElement('b');
+                author.textContent = '你 · 已发送至当前轮次';
+                message.append(author, text);
+                history.append(message);
+                item.remove();
+              }
+            }
+            refresh();
+          }, 550);
+        });
+        refresh();
+      });
+
+      // Chip / pill cancel
+      document.querySelectorAll('.file-chip .x, .goal-pill .x').forEach(function(x) {
+        x.addEventListener('click', function(e) {
+          e.stopPropagation();
+          var chip = x.closest('.file-chip, .goal-pill');
+          if (!chip) return;
+          chip.style.transition = 'opacity 180ms ease, transform 180ms ease';
+          chip.style.opacity = '0';
+          chip.style.transform = 'scale(0.85)';
+
+          setTimeout(() => chip.remove(), 180);
+        });
+      });
+
+      // Pixel select dropdowns (composer mock)
+      document.addEventListener('click', function(e) {
+        var trigger = e.target.closest('.pixel-select-trigger');
+        if (trigger) {
+          var parent = trigger.closest('.pixel-select');
+          var open = trigger.getAttribute('aria-expanded') === 'true';
+          document.querySelectorAll('.pixel-select-trigger[aria-expanded="true"]').forEach(function(t) {
+            if (t !== trigger) t.setAttribute('aria-expanded', 'false');
+          });
+          trigger.setAttribute('aria-expanded', open ? 'false' : 'true');
+          return;
+        }
+        var item = e.target.closest('.pixel-select-item');
+        if (item) {
+          var menu = item.closest('.pixel-select-menu');
+          var wrapper = menu && menu.closest('.pixel-select');
+          var trig = wrapper && wrapper.querySelector('.pixel-select-trigger');
+          if (trig) trig.setAttribute('aria-expanded', 'false');
+          if (item.dataset.value != null) {
+            var value = item.dataset.value;
+            var wrap = item.closest('.pixel-select');
+            if (wrap) {
+              var valueEl = wrap.querySelector('.pixel-select-value');
+              var trigger = wrap.querySelector('.pixel-select-trigger');
+              if (valueEl) valueEl.textContent = item.textContent.trim();
+              if (trigger) {
+                trigger.setAttribute('data-selected', value);
+                trigger.setAttribute('aria-expanded', 'false');
+              }
+            }
+            return;
+          }
+        }
+        document.querySelectorAll('.pixel-select-trigger[aria-expanded="true"]').forEach(function(t) {
+          t.setAttribute('aria-expanded', 'false');
+        });
+      });
+      document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+          document.querySelectorAll('.pixel-select-trigger[aria-expanded="true"]').forEach(function(t) {
+            t.setAttribute('aria-expanded', 'false');
+          });
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

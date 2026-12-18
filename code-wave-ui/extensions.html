@@ -1,0 +1,1088 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- Source alignment: Renderer: MarketplacePage / MarketplaceSidebar / MarketplaceGrid; source management, filters, install and authorization states. -->
+  <title>扩展 · Code Wave</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/pixel.css" />
+  <style>
+    /* Shared palette: assets/pixel.css */
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      height: 100%;
+      margin: 0;
+    }
+
+    body {
+      font-family: var(--font-ui);
+      background: var(--bg);
+      color: var(--fg);
+      font-size: 14px;
+      line-height: 1.55;
+      -webkit-font-smoothing: auto;
+    }
+
+    button, input, textarea, select {
+      font: inherit;
+      color: inherit;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    /* ─── App shell — full-page takeover ──────────────────── */
+    .app {
+      position: relative;
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* ─── Extensions sidebar (replaces main app sidebar) ─── */
+    .ext-sidebar {
+      width: 280px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+    }
+
+    .ext-sidebar-header {
+      height: 64px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      padding: 0 16px;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px 7px 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--fg-2);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 150ms steps(2, end), color 150ms steps(2, end), border-color 150ms steps(2, end);
+    }
+
+    .back-btn:hover {
+      background: var(--surface-2);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .back-btn svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    .back-btn .brand-dot {
+      width: 22px;
+      height: 22px;
+      background: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent-on);
+      font-weight: 700;
+      font-size: 11px;
+      letter-spacing: -0.02em;
+    }
+
+    .back-btn .brand-text {
+      font-weight: 600;
+      color: var(--fg);
+    }
+
+    .ext-sidebar-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 18px 16px;
+    }
+
+    .market-block { margin-bottom: 24px; }
+
+    .market-eyebrow {
+      font-family: var(--font-pixel);
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--meta);
+      margin-bottom: 4px;
+    }
+
+    .market-title {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--fg);
+      margin: 0 0 18px;
+    }
+
+    .source-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--meta);
+      margin-bottom: 8px;
+    }
+
+    .source-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .source-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 6px 6px 12px;
+      background: var(--accent-soft);
+      border: 2px solid var(--border);
+      color: var(--accent);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 500;
+      animation: chipIn 220ms steps(4, end) both;
+      width: 100%;
+    }
+
+    .source-chip .chip-name {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    @keyframes chipIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .source-chip button {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: none;
+      background: transparent;
+      color: var(--accent);
+      cursor: pointer;
+      transition: background 150ms steps(2, end);
+    }
+
+    .source-chip button:hover {
+      background: var(--accent-soft);
+    }
+
+    .source-chip button svg {
+      width: 11px;
+      height: 11px;
+    }
+
+    .source-empty {
+      padding: 12px;
+      border: 1px dashed var(--border);
+      color: var(--meta);
+      font-size: 12px;
+      text-align: center;
+    }
+
+    .add-source-inline {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 6px 5px 12px;
+      background: var(--surface);
+      border: 1px solid var(--accent);
+      box-shadow: var(--shadow-raised);
+      margin-top: 6px;
+    }
+
+    .add-source-inline.active { display: flex; }
+
+    .add-source-inline input {
+      border: none;
+      background: transparent;
+      outline: none;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--fg);
+      flex: 1;
+      min-width: 0;
+    }
+
+    .add-source-inline input::placeholder { color: var(--meta); }
+
+    .add-source-inline button {
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: none;
+      background: var(--accent);
+      color: var(--accent-on);
+      cursor: pointer;
+    }
+
+    .add-source-inline button svg {
+      width: 12px;
+      height: 12px;
+    }
+
+    .ext-sidebar-footer {
+      padding: 14px 18px;
+      border-top: 1px solid var(--border);
+    }
+
+    .btn-soft {
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 12px;
+      border: 1px dashed var(--border);
+      background: transparent;
+      color: var(--fg-2);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 150ms steps(2, end), border-color 150ms steps(2, end), color 150ms steps(2, end);
+    }
+
+    .btn-soft:hover {
+      background: var(--surface-2);
+      border-color: var(--accent);
+      border-style: solid;
+      color: var(--accent);
+    }
+
+    .btn-soft svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    /* ─── Main ──────────────────────────────────────────────── */
+    .main {
+      position: relative;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      background: var(--bg);
+    }
+
+    .topbar {
+      height: 64px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 0 28px;
+      background: var(--bg);
+    }
+
+    .topbar-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .topbar-title svg {
+      width: 18px;
+      height: 18px;
+      color: var(--accent);
+    }
+
+    .topbar-title h1 {
+      font-size: 16px;
+      font-weight: 600;
+      margin: 0;
+      color: var(--fg);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--fg-2);
+      cursor: pointer;
+      transition: background 150ms steps(2, end), color 150ms steps(2, end), border-color 150ms steps(2, end);
+    }
+
+    .icon-btn:hover {
+      background: var(--surface-2);
+      color: var(--accent);
+      border-color: var(--border-soft);
+    }
+
+    .icon-btn svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    /* ─── Content area ──────────────────────────────────────── */
+    .content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 4px 28px 40px;
+    }
+
+    .content-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    /* ─── Toolbar ───────────────────────────────────────────── */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 0 18px;
+      flex-wrap: wrap;
+    }
+
+    .search {
+      position: relative;
+      flex: 1;
+      min-width: 240px;
+      max-width: 460px;
+    }
+
+    .search svg {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 15px;
+      height: 15px;
+      color: var(--meta);
+      pointer-events: none;
+    }
+
+    .search input {
+      width: 100%;
+      padding: 9px 12px 9px 36px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--fg);
+      font-size: 13px;
+      outline: none;
+      transition: border-color 150ms steps(2, end), box-shadow 150ms steps(2, end);
+    }
+
+    .search input::placeholder { color: var(--meta); }
+
+    .search input:focus {
+      border-color: var(--accent);
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+      box-shadow: var(--bevel-sunken);
+    }
+
+    .filter-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 3px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-soft);
+    }
+
+    .filter-pill {
+      padding: 6px 12px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 150ms steps(2, end), color 150ms steps(2, end);
+    }
+
+    .filter-pill:hover { color: var(--fg); }
+
+    .filter-pill.active {
+      background: var(--surface);
+      color: var(--fg);
+      font-weight: 600;
+      box-shadow: inset 0 0 0 2px var(--accent);
+    }
+
+    [data-theme="dark"] .filter-pill.active {
+      background: var(--accent);
+      color: var(--accent-on);
+      box-shadow: none;
+    }
+
+    .toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-left: auto;
+    }
+
+    .result-count {
+      font-size: 12px;
+      color: var(--meta);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ─── Card grid ─────────────────────────────────────────── */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(296px, 1fr));
+      gap: 14px;
+    }
+
+    .ext-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 16px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      transition: border-color 180ms steps(2, end), box-shadow 180ms steps(2, end);
+      animation: cardIn 320ms steps(4, end) both;
+    }
+
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .ext-card:hover {
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-raised);
+    }
+
+    .ext-card[data-state="enabled"],
+    .ext-card[data-state="reauth"] {
+      border-color: var(--accent);
+    }
+
+    .ext-card[data-state="unauthorized"] {
+      border-color: var(--warn);
+      background: var(--warn-soft);
+    }
+
+    .ext-status.pending {
+      color: var(--warn);
+    }
+
+
+    .ext-card-head .ext-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+    .ext-card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .ext-name {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--fg);
+      letter-spacing: -0.005em;
+      word-break: normal;
+      line-height: 1.35;
+    }
+
+    .ext-tag {
+      flex-shrink: 0;
+      padding: 2px 8px;
+      background: var(--warn-soft);
+      color: var(--warn);
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+
+    .ext-desc {
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--muted);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      min-height: 38px;
+      margin: 0;
+    }
+
+    .ext-author {
+      font-size: 11px;
+      color: var(--meta);
+      font-weight: 500;
+    }
+
+    .ext-author span {
+      color: var(--fg-2);
+      font-weight: 600;
+    }
+
+    .ext-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 6px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-soft);
+    }
+
+    .ext-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .ext-status.enabled {
+      color: var(--success);
+    }
+
+    .ext-status .dot {
+      width: 6px;
+      height: 6px;
+      background: currentColor;
+    }
+
+
+    .ext-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ext-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 11px;
+      border: 2px solid transparent;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 150ms steps(2, end), color 150ms steps(2, end), border-color 150ms steps(2, end);
+    }
+
+    .ext-btn svg {
+      width: 12px;
+      height: 12px;
+    }
+
+    .ext-btn.primary {
+      background: var(--accent);
+      color: var(--accent-on);
+      box-shadow: var(--bevel-raised);
+    }
+
+    .ext-btn.primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .ext-btn.ghost {
+      background: transparent;
+      color: var(--fg-2);
+      border-color: var(--border);
+    }
+
+    .ext-btn.ghost:hover {
+      background: var(--surface-2);
+      border-color: var(--border-soft);
+      color: var(--fg);
+    }
+
+    .ext-btn.warn {
+      background: transparent;
+      color: var(--warn);
+      border-color: var(--warn);
+    }
+
+    .ext-btn.warn:hover {
+      background: var(--warn-soft);
+    }
+
+    .ext-btn.danger-hover:hover {
+      color: var(--danger);
+      border-color: var(--danger);
+    }
+
+    /* Empty state */
+    .empty {
+      grid-column: 1 / -1;
+      padding: 64px 20px;
+      text-align: center;
+      color: var(--meta);
+    }
+
+    .empty svg {
+      width: 36px;
+      height: 36px;
+      margin-bottom: 12px;
+      color: var(--border);
+    }
+
+    .empty h3 {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--fg-2);
+      margin: 0 0 4px;
+    }
+
+    .empty p {
+      font-size: 13px;
+      margin: 0;
+    }
+
+    /* Spin animation for refresh */
+    .spinning svg { animation: spin 1.2s steps(8); }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Scrollbars */
+    .ext-sidebar-scroll::-webkit-scrollbar,
+    .content::-webkit-scrollbar { width: 10px; }
+    .ext-sidebar-scroll::-webkit-scrollbar-thumb,
+    .content::-webkit-scrollbar-thumb {
+      background: var(--border);
+    }
+    .ext-sidebar-scroll::-webkit-scrollbar-thumb:hover,
+    .content::-webkit-scrollbar-thumb:hover {
+      background: var(--meta);
+    }
+
+    /* Responsive */
+    @media (max-width: 920px) {
+      .ext-sidebar { width: 240px; }
+      .content { padding: 4px 20px 32px; }
+    }
+
+    @media (max-width: 720px) {
+      .ext-sidebar { display: none; }
+    }
+      .market-block .market-title{font-size:22px;margin:8px 0 24px}.market-block .source-label{color:var(--muted);font-size:13px}.market-block .source-chip{padding:8px;color:var(--accent);background:var(--accent-soft);border:1px solid var(--border);box-shadow:var(--shadow-raised);width:100%;max-width:100%}.ext-sidebar .chip-name{font:12px var(--font-mono);overflow-wrap:anywhere}.ext-sidebar .add-source-inline input{min-width:0;background:var(--bg);box-shadow:var(--bevel-sunken);color:var(--fg)}#addSourceBtn{width:100%;min-height:38px}.ext-sidebar-footer #addSourceBtn svg{width:16px;height:16px}.main .toolbar{gap:16px;flex-wrap:wrap;padding:0 0 20px;border-bottom:1px solid var(--border)}.toolbar .filter-group{display:flex;gap:6px;border:0;background:none}.toolbar .filter-pill{padding:8px 12px;font:500 13px var(--font-ui);background:var(--surface-2);border:1px solid var(--border);color:var(--fg-2)}.main .toolbar .filter-pill.active{background:var(--accent-soft);color:var(--accent);border-color:var(--accent);box-shadow:var(--bevel-sunken)}.main .toolbar .search{background:var(--surface);border:1px solid var(--border-strong);min-height:36px}.toolbar .search input{font-size:14px}.app .grid{gap:20px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}.app .grid .ext-card{padding:18px;min-width:0;animation:none;transition:none;transform:none}.app .grid .ext-card:hover{border-color:var(--accent)}.ext-card .ext-card-head{display:flex;align-items:center;gap:12px;min-width:0}.ext-card .ext-name{font:600 15px var(--font-mono);letter-spacing:0;overflow-wrap:anywhere;white-space:normal;min-width:0}.ext-card .ext-tag{margin-left:auto;flex:none}.cartridge{display:grid;place-items:center;flex:none;width:36px;height:36px;border:1px solid currentColor;color:var(--accent);background:var(--accent-soft);box-shadow:2px 2px 0 0 var(--ink)}.cartridge .px{width:24px;height:24px}.ext-card:nth-child(3n+2) .cartridge{color:var(--violet);background:var(--violet-soft)}.ext-card:nth-child(3n) .cartridge{color:var(--warn);background:var(--warn-soft)}.ext-card .ext-desc{margin:12px 0;overflow-wrap:anywhere}.ext-card .ext-footer{flex-wrap:wrap;gap:8px;padding-top:14px;border-top:1px solid var(--border)}.ext-card .ext-btn{font-size:13px;padding:6px 10px}.ext-card .ext-btn.primary{background:var(--accent);color:var(--accent-on)}.ext-card .ext-btn.primary:hover{background:var(--accent-hover)}.ext-card .ext-status{font-size:12px}.ext-card .ext-actions{gap:8px}.ext-card .ext-author{font-size:12px}.ext-sidebar .source-list{width:100%}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- ─── Extensions sidebar (full-page takeover) ──────── -->
+    <aside class="ext-sidebar" data-od-id="ext-sidebar">
+      <div class="ext-sidebar-header" data-od-id="ext-sidebar-header">
+        <a href="index.html" class="back-btn" aria-label="返回聊天" title="返回聊天"><svg aria-hidden="true" viewBox="0 0 16 16" class="px"><path fill-rule="evenodd" d="M7 2h2v2H7v2H5v1h10v2H5v1h2v2h2v2H7v-2H5v-2H3V9H1V7h2V6h2V4h2z"/></svg><img class="wave-logo" src="assets/icons/wave-type.svg" alt="Code Wave"></a>
+      </div>
+
+      <div class="ext-sidebar-scroll" data-od-id="ext-sidebar-body">
+        <div class="market-block" data-od-id="market-block">
+          <div class="market-eyebrow">MARKETPLACE</div>
+          <h2 class="market-title">扩展市场</h2>
+
+          <div class="source-label">源</div>
+          <div class="source-list" id="sourceList" data-od-id="source-list">
+            <span class="source-chip" data-od-id="source-chip-claude-plugins-official">
+              <span class="chip-name">claude-plugins-official</span>
+              <button data-od-id="source-close-1" aria-label="移除源">
+                <svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 3h3v3H3z M6 6h3v3H6z M9 9h3v3H9z M12 12h3v3h-3z M15 15h3v3h-3z M18 18h3v3h-3z M18 3h3v3h-3z M15 6h3v3h-3z M6 15h3v3H6z M3 18h3v3H3z"/></svg>
+              </button>
+            </span>
+          </div>
+
+          <div class="add-source-inline" id="addSourceInline" data-od-id="add-source-inline">
+            <input type="text" id="addSourceInput" placeholder="owner/repo、Git URL 或本地路径" />
+            <button id="addSourceConfirm" aria-label="确认">
+              <svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 12h3v3H3z M6 15h3v3H6z M9 18h3v3H9z M12 15h3v3h-3z M15 12h3v3h-3z M18 9h3v3h-3z M18 6h3v3h-3z"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="side-art"><img class="beacon" src="assets/icons/night.svg" width="240" height="112" alt=""></div>
+      <div class="ext-sidebar-footer" data-od-id="ext-sidebar-footer">
+        <button class="key primary" id="addSourceBtn" data-od-id="add-source">
+          <svg viewBox="0 0 24 24"><path fill="currentColor" d="M9 3h3v3H9z M9 6h3v3H9z M9 9h3v3H9z M9 12h3v3H9z M9 15h3v3H9z M9 18h3v3H9z M3 9h3v3H3z M6 9h3v3H6z M12 9h3v3h-3z M15 9h3v3h-3z M18 9h3v3h-3z"/></svg>
+          添加源
+        </button>
+      </div>
+    </aside>
+
+    <!-- ─── Main ───────────────────────────────────────── -->
+    <main class="main" data-od-id="main">
+      <header class="topbar" data-od-id="topbar">
+        <div class="topbar-title" data-od-id="extensions-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7h-9"/><path d="M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/></svg>
+          <h1>扩展</h1>
+        </div>
+        <div class="topbar-actions" data-od-id="topbar-actions">
+          <button class="icon-btn" id="themeToggle" data-od-id="theme-toggle" title="切换主题" aria-label="切换主题">
+            <svg id="iconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+            <svg id="iconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="content" data-od-id="extensions-content">
+        <div class="content-inner">
+
+          <!-- Toolbar -->
+          <section class="toolbar" data-od-id="toolbar">
+            <div class="search" data-od-id="search">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input type="text" id="searchInput" placeholder="搜索插件..." data-od-id="search-input" />
+            </div>
+
+            <div class="filter-group" data-od-id="filter-group">
+              <button class="filter-pill active" data-filter="all" data-od-id="filter-all">全部</button>
+              <button class="filter-pill" data-filter="enabled" data-od-id="filter-installed">已安装</button>
+              <button class="filter-pill" data-filter="not-installed" data-od-id="filter-not-installed">未安装</button>
+            </div>
+
+            <div class="toolbar-right">
+              <span class="result-count" id="resultCount" data-od-id="result-count">30 项</span>
+              <button class="icon-btn" id="refreshBtn" data-od-id="refresh" title="刷新" aria-label="刷新">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M3 21v-5h5"/></svg>
+              </button>
+            </div>
+          </section>
+
+          <!-- Grid -->
+          <section class="grid" id="extGrid" data-od-id="ext-grid">
+            <!-- Cards rendered by JS -->
+          </section>
+
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      // ─── Extension data (from screenshot) ────────────────
+      const extensions = [
+        { id: "chrome-devtools-mcp", desc: "控制和检查实时 Chrome 浏览器，支持录制与调试操作流程。", state: "enabled" },
+        { id: "context7", desc: "集成最新版库文档的 MCP 服务器，提供版本化查询能力。", state: "enabled", tag: "社区维护" },
+        { id: "figma", desc: "访问 Figma 设计文件、组件库与设计变量，打通设计到代码的链路。", state: "reauth" },
+        { id: "playwright", desc: "通过 Playwright 进行跨浏览器自动化测试与网页抓取。", state: "enabled" },
+        { id: "superpowers", desc: "Code Wave 开发增强工具集，扩展内置工作流与技能。", state: "enabled" },
+        { id: "42crunch-api-security-test", desc: "API 安全审计与自动修复，基于 42Crunch 安全策略。", state: "not-installed", author: "42Crunch" },
+        { id: "adobe-for-creativity", desc: "Adobe Creative Cloud 集成，访问 Photoshop、Illustrator 等创意工具。", state: "not-installed", author: "Adobe" },
+        { id: "agent-sdk-dev", desc: "Code Wave Agent SDK 开发辅助工具，加速自定义代理构建。", state: "not-installed", author: "Anthropic" },
+        { id: "agentforce-adlc", desc: "Agent 开发生命周期管理，覆盖构建、测试、发布全流程。", state: "not-installed" },
+        { id: "ai-plugins", desc: "AI 驱动的代码与文档扫描插件集合。", state: "not-installed" },
+        { id: "aikido", desc: "一站式安全扫描：SAST、依赖、IaC 与秘密检测。", state: "not-installed" },
+        { id: "airtable", desc: "访问 Airtable 数据库，读写记录与视图。需授权后连接工作区。", state: "unauthorized", author: "Airtable" },
+        { id: "airwallex-agentos", desc: "Airwallex 金融基础设施接入，处理支付与账户。", state: "not-installed", author: "Airwallex" },
+        { id: "alloydb", desc: "Google AlloyDB for PostgreSQL 数据库访问。", state: "not-installed", author: "Google LLC" },
+        { id: "alloydb-omni", desc: "AlloyDB Omni 本地部署数据库连接与查询。", state: "not-installed", author: "Google LLC" },
+        { id: "amazon-location-service", desc: "AWS Location Service 地图、地点与路线服务集成。", state: "not-installed" },
+        { id: "amplitude", desc: "Amplitude 产品分析事件查询与会话分析。", state: "not-installed" },
+        { id: "apollo", desc: "Apollo.io 销售线索与联系数据接入。", state: "not-installed", author: "Apollo.io" },
+        { id: "apollo-skills", desc: "Apollo GraphQL 技能与 schema 内省工具。", state: "not-installed", author: "Apollo GraphQL" },
+        { id: "appwrite", desc: "Appwrite 后端服务接入，操作数据库、存储与认证。", state: "not-installed", author: "Appwrite" },
+        { id: "asana", desc: "Asana 项目与任务管理集成。", state: "not-installed" },
+        { id: "astronomer-data-agents", desc: "Astronomer 数据工程与 Airflow 流水线工具。", state: "not-installed" },
+        { id: "atlan", desc: "Atlan 数据目录搜索与元数据查询。", state: "not-installed" },
+        { id: "atlassian", desc: "Jira、Confluence 集成，管理工单与文档。", state: "not-installed" },
+        { id: "atomic-agents", desc: "Atomic Agents AI 代理开发工作流框架辅助。", state: "not-installed" },
+        { id: "auth0", desc: "Auth0 身份认证与用户管理集成。", state: "not-installed" },
+        { id: "aws-agents", desc: "AWS AI 代理服务调用与管理。", state: "not-installed" },
+        { id: "aws-agents-for-devsecops", desc: "AWS DevSecOps 安全审计与合规模块。", state: "not-installed" },
+        { id: "aws-amplify", desc: "AWS Amplify 应用构建与部署后端访问。", state: "not-installed" },
+        { id: "aws-core", desc: "AWS 核心服务接入：S3、Lambda、DynamoDB 等。", state: "not-installed" }
+      ];
+
+      // ─── Icons ────────────────────────────────────────────
+      const ICON_CHECK = '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 12h3v3H3z M6 15h3v3H6z M9 18h3v3H9z M12 15h3v3h-3z M15 12h3v3h-3z M18 9h3v3h-3z M18 6h3v3h-3z"/></svg>';
+      const ICON_DOWNLOAD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>';
+      const ICON_REFRESH_AUTH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>';
+      const ICON_AUTHORIZE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="M9 12l2 2 4-4"/></svg>';
+      const ICON_EMPTY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>';
+
+      // ─── State ────────────────────────────────────────────
+      let currentFilter = "all";
+      let currentQuery = "";
+
+      // ─── Render card ──────────────────────────────────────
+      function renderCard(ext) {
+        const card = document.createElement("article");
+        card.className = "ext-card";
+        card.dataset.state = ext.state;
+        card.dataset.id = ext.id;
+        card.dataset.odId = "ext-card-" + ext.id;
+
+        const tagHtml = ext.tag
+          ? `<span class="ext-tag">${ext.tag}</span>`
+          : "";
+
+        const authorHtml = ext.author
+          ? `<div class="ext-author">作者 <span>${ext.author}</span></div>`
+          : `<div class="ext-author">&nbsp;</div>`;
+
+        let statusHtml = "";
+        let actionsHtml = "";
+
+        if (ext.state === "enabled") {
+          statusHtml = `<span class="ext-status enabled"><span class="dot"></span>已启用</span>`;
+          actionsHtml = `<button class="ext-btn ghost danger-hover" data-action="uninstall">卸载</button>`;
+        } else if (ext.state === "reauth") {
+          statusHtml = `<span class="ext-status enabled"><span class="dot"></span>已启用</span>`;
+          actionsHtml = `
+            <button class="ext-btn warn" data-action="reauth">${ICON_REFRESH_AUTH}重新授权</button>
+            <button class="ext-btn ghost danger-hover" data-action="uninstall">卸载</button>
+          `;
+        } else if (ext.state === "unauthorized") {
+          statusHtml = `<span class="ext-status pending"><span class="dot"></span>未授权</span>`;
+          actionsHtml = `
+            <button class="ext-btn primary" data-action="authorize">${ICON_AUTHORIZE}授权</button>
+            <button class="ext-btn ghost danger-hover" data-action="uninstall">卸载</button>
+          `;
+        } else {
+          statusHtml = `<span class="ext-status"><span class="dot"></span>未安装</span>`;
+          actionsHtml = `<button class="ext-btn primary" data-action="install">${ICON_DOWNLOAD}安装</button>`;
+        }
+
+        card.innerHTML = `
+          <div class="ext-card-head">
+            <span class="cartridge">${['<svg aria-hidden="true" viewBox="0 0 16 16" class="px"><path fill-rule="evenodd" d="M1 1h12v1h1v1h1v12H1zM4 1v5h7V1zM4 9v5h8V9zM8 2h2v3H8zM5 10h6v1H5zM5 12h4v1H5z"/></svg>','<svg aria-hidden="true" viewBox="0 0 16 16" class="px"><path fill-rule="evenodd" d="M1 1h6v6H1zM9 1h6v6H9zM1 9h6v6H1zM10 9h4v1h1v4h-1v1h-4v-1H9v-4h1z"/></svg>','<svg aria-hidden="true" viewBox="0 0 16 16" class="px"><path fill-rule="evenodd" d="M1 2h2v2h2v2h2v4H5v2H3v2H1v-4h2V8h2V6H3V5H1zM8 12h7v2H8z"/></svg>','<svg aria-hidden="true" viewBox="0 0 16 16" class="px"><path fill-rule="evenodd" d="M6 0h4v2h2v1h2v3h2v4h-2v3h-2v1h-2v2H6v-2H4v-1H2v-3H0V6h2V3h2V2h2zM6 5v1H5v4h1v1h4v-1h1V6h-1V5z"/></svg>','<svg aria-hidden="true" viewBox="0 0 16 16" class="px"><path fill-rule="evenodd" d="M7 0h2v3h4v2h2v3h1v4h-2v2H2v-2H0V8h1V5h2V3h4zM3 6v5h10V6zM5 7h2v3H5zM9 7h2v3H9z"/></svg>','<svg aria-hidden="true" viewBox="0 0 16 16" class="px"><path fill-rule="evenodd" d="M1 1h5v5H5v2h5V6H9V1h5v5h-2v4H5v1h1v5H1v-5h2V6H1z"/></svg>'][extensions.indexOf(ext) % 6]}</span>
+            <div class="ext-name">${ext.id}</div>
+            ${tagHtml}
+          </div>
+          <p class="ext-desc">${ext.desc}</p>
+          ${authorHtml}
+          <div class="ext-footer">
+            ${statusHtml}
+            <div class="ext-actions">${actionsHtml}</div>
+          </div>
+        `;
+
+        card.querySelectorAll("[data-action]").forEach(btn => {
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const action = btn.dataset.action;
+            card.querySelectorAll('button').forEach(control => control.disabled = true);
+            btn.textContent = action === 'install' ? '安装中…' : action === 'uninstall' ? '卸载中…' : '授权中…';
+            setTimeout(() => handleAction(ext, action), 480);
+          });
+        });
+
+        return card;
+      }
+
+      function handleAction(ext, action) {
+        if (action === "install") ext.state = "enabled";
+        else if (action === "uninstall") ext.state = "not-installed";
+        else if (action === "reauth") ext.state = "enabled";
+        else if (action === "authorize") ext.state = "enabled";
+        render();
+      }
+
+      function isVisible(ext) {
+        if (currentFilter === "enabled" && !(ext.state === "enabled" || ext.state === "reauth" || ext.state === "unauthorized")) return false;
+        if (currentFilter === "not-installed" && ext.state !== "not-installed") return false;
+        if (currentQuery) {
+          const q = currentQuery.toLowerCase();
+          const haystack = (ext.id + " " + ext.desc + " " + (ext.author || "")).toLowerCase();
+          if (!haystack.includes(q)) return false;
+        }
+        return true;
+      }
+
+      const STATE_RANK = { enabled: 0, reauth: 0, unauthorized: 0, "not-installed": 1 };
+
+      function render() {
+        const grid = document.getElementById("extGrid");
+        grid.innerHTML = "";
+        const visible = extensions
+          .filter(isVisible)
+          .sort((a, b) => STATE_RANK[a.state] - STATE_RANK[b.state]);
+        visible.forEach((ext, i) => {
+          const card = renderCard(ext);
+          card.style.animationDelay = Math.min(i * 18, 240) + "ms";
+          grid.appendChild(card);
+        });
+
+        if (visible.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "empty";
+          empty.dataset.odId = "empty-state";
+          empty.innerHTML = `
+            ${ICON_EMPTY}
+            <h3>没有匹配的插件</h3>
+            <p>试试更换关键词或切换筛选条件。</p>
+          `;
+          grid.appendChild(empty);
+        }
+
+        document.getElementById("resultCount").textContent = `${visible.length} 项`;
+      }
+
+      // ─── Filter pills ─────────────────────────────────────
+      document.querySelectorAll(".filter-pill").forEach(pill => {
+        pill.addEventListener("click", () => {
+          document.querySelectorAll(".filter-pill").forEach(p => p.classList.remove("active"));
+          pill.classList.add("active");
+          currentFilter = pill.dataset.filter;
+          render();
+        });
+      });
+
+      // ─── Search ───────────────────────────────────────────
+      document.getElementById("searchInput").addEventListener("input", (e) => {
+        currentQuery = e.target.value.trim();
+        render();
+      });
+
+      // ─── Refresh ──────────────────────────────────────────
+      document.getElementById("refreshBtn").addEventListener("click", (e) => {
+        const btn = e.currentTarget;
+        btn.classList.add("spinning");
+        setTimeout(() => btn.classList.remove("spinning"), 1220);
+        render();
+      });
+
+      // ─── Source chip close + add ──────────────────────────
+      const sourceList = document.getElementById("sourceList");
+
+      sourceList.addEventListener("click", (e) => {
+        const closeBtn = e.target.closest(".source-chip button");
+        if (closeBtn) {
+          const chip = closeBtn.closest(".source-chip");
+          chip.style.transition = "opacity 180ms steps(2, end), transform 180ms steps(3, end)";
+          chip.style.opacity = "0";
+          chip.style.transform = "translateY(-4px)";
+          setTimeout(() => {
+            chip.remove();
+            checkSourceEmpty();
+          }, 200);
+        }
+      });
+
+      function checkSourceEmpty() {
+        const existing = sourceList.querySelector(".source-empty");
+        if (sourceList.querySelectorAll(".source-chip").length === 0 && !existing) {
+          const empty = document.createElement("div");
+          empty.className = "source-empty";
+          empty.textContent = "暂无源，点击下方添加";
+          sourceList.appendChild(empty);
+        } else if (sourceList.querySelectorAll(".source-chip").length > 0 && existing) {
+          existing.remove();
+        }
+      }
+
+      // ─── Add source ───────────────────────────────────────
+      const addBtn = document.getElementById("addSourceBtn");
+      const addInline = document.getElementById("addSourceInline");
+      const addInput = document.getElementById("addSourceInput");
+      const addConfirm = document.getElementById("addSourceConfirm");
+
+      addBtn.addEventListener("click", () => {
+        addBtn.style.display = "none";
+        addInline.classList.add("active");
+        addInput.focus();
+      });
+
+      function commitAddSource() {
+        const name = addInput.value.trim();
+        if (!name) { cancelAddSource(); return; }
+        const empty = sourceList.querySelector(".source-empty");
+        if (empty) empty.remove();
+        const chip = document.createElement("span");
+        chip.className = "source-chip";
+        chip.dataset.odId = "source-chip-" + name;
+        chip.innerHTML = `
+          <span class="chip-name"></span>
+          <button aria-label="移除源">
+            <svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 3h3v3H3z M6 6h3v3H6z M9 9h3v3H9z M12 12h3v3h-3z M15 15h3v3h-3z M18 18h3v3h-3z M18 3h3v3h-3z M15 6h3v3h-3z M6 15h3v3H6z M3 18h3v3H3z"/></svg>
+          </button>
+        `;
+        chip.querySelector(".chip-name").textContent = name;
+        sourceList.appendChild(chip);
+        cancelAddSource();
+      }
+
+      function cancelAddSource() {
+        addInput.value = "";
+        addInline.classList.remove("active");
+        addBtn.style.display = "";
+      }
+
+      addConfirm.addEventListener("click", commitAddSource);
+      addInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") { e.preventDefault(); commitAddSource(); }
+        else if (e.key === "Escape") { e.preventDefault(); cancelAddSource(); }
+      });
+
+      // ─── Theme toggle ─────────────────────────────────────
+      const root = document.documentElement;
+      const iconSun = document.getElementById("iconSun");
+      const iconMoon = document.getElementById("iconMoon");
+
+      function applyTheme(theme, persist = true) {
+        if (theme === "dark") {
+          root.setAttribute("data-theme", "dark");
+          iconSun.style.display = "";
+          iconMoon.style.display = "none";
+        } else {
+          root.removeAttribute("data-theme");
+          iconSun.style.display = "none";
+          iconMoon.style.display = "";
+        }
+        try { if (persist) localStorage.setItem("codewave-theme", theme); } catch (e) {}
+      }
+
+      document.getElementById("themeToggle").addEventListener("click", () => {
+        const isDark = root.getAttribute("data-theme") === "dark";
+        applyTheme(isDark ? "light" : "dark");
+      });
+
+      try {
+        const saved = localStorage.getItem("codewave-theme") || "dark";
+        applyTheme(saved === "system" ? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") : saved, false);
+      } catch (e) {
+        applyTheme("light");
+      }
+
+      // ─── Initial render ───────────────────────────────────
+      render();
+    })();
+  </script>
+</body>
+</html>

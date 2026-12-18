@@ -1,0 +1,51 @@
+import type { Dictionary } from "../zh-CN";
+
+const marketplace: Dictionary["marketplace"] = {
+  title: "Extensions Marketplace",
+  pageTitle: "Extensions",
+  sidebarEyebrow: "Marketplace",
+  back: "Back to chat",
+  sourcesTitle: "Marketplaces",
+  sourcesLabel: "Sources",
+  noSources: "No marketplaces yet",
+  addSource: "Add source",
+  removeSource: "Remove source",
+  searchPlaceholder: "Search plugins…",
+  resultCount: "{{count}} items",
+  refresh: "Refresh",
+  refreshing: "Refreshing…",
+  filter: {
+    all: "All",
+    installed: "Installed",
+    "not-installed": "Not installed",
+  },
+  noPlugins: "No plugins match your filters",
+  addDialog: {
+    title: "Add Marketplace Source",
+    sourceLabel: "Source",
+    sourcePlaceholder: "owner/repo, git URL, or local path",
+    errorEmpty: "Please enter a source",
+  },
+  card: {
+    community: "Community",
+    toggle: "Toggle",
+    enable: "Enable",
+    disable: "Disable",
+    install: "Install",
+    installing: "Installing…",
+    authorize: "Authorize",
+    authorizing: "Authorizing…",
+    authorized: "Authorized",
+    reauthorize: "Reauthorize",
+    reauthorizing: "Reauthorizing…",
+    uninstall: "Uninstall",
+    uninstalling: "Uninstalling…",
+    notInstalled: "Not installed",
+    authorizationRequired: "Authorization required",
+    enabled: "Enabled",
+    disabled: "Disabled",
+    by: "by",
+  },
+};
+
+export default marketplace;

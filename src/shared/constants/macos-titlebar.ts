@@ -1,0 +1,9 @@
+export const MAC_TITLEBAR_HEIGHT = 64;
+export const MAC_TRAFFIC_LIGHTS_X = 16;
+export const MAC_TRAFFIC_LIGHTS_WIDTH = 58;
+export const MAC_TRAFFIC_LIGHTS_GAP = 20;
+export const MAC_TRAFFIC_LIGHT_SIZE = 12;
+
+export const MAC_TRAFFIC_LIGHTS_Y = Math.round(
+  (MAC_TITLEBAR_HEIGHT - MAC_TRAFFIC_LIGHT_SIZE) / 2,
+);

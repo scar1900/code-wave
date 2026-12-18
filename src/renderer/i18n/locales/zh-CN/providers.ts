@@ -1,0 +1,70 @@
+export default {
+  dialog: {
+    title: "Provider 设置",
+    copy: "在启动 runtime 之前,先配置项目级 provider 和默认模型。",
+    closeAriaLabel: "关闭 provider 设置",
+    loadModels: "加载模型",
+    advanced: {
+      title: "高级:模型路由",
+      enabled: "启用",
+      copy: "将 smol、slow、plan 角色路由到不同模型。角色复用主 provider 和 base URL。",
+    },
+    fields: {
+      provider: { label: "Provider" },
+      apiKey: {
+        label: "API Key",
+        placeholder: "必填,用于保存并列出模型",
+      },
+      baseUrl: { label: "Base URL" },
+      defaultModelId: {
+        label: "默认模型 ID",
+        placeholder: "输入模型 ID 或加载建议",
+      },
+      displayName: {
+        label: "显示名称",
+        placeholder: "在 composer 中显示的可选标签",
+      },
+      contextSize: { label: "上下文大小" },
+      defaultThinkingLevel: { label: "默认思考级别" },
+      modelId: {
+        label: "模型 ID",
+        placeholder: "留空则跳过此角色",
+      },
+    },
+  },
+  options: {
+    openai: "OpenAI",
+    "openai-compatible": "OpenAI-Compatible",
+    anthropic: "Anthropic",
+    openrouter: "OpenRouter",
+    xai: "xAI",
+    google: "Google",
+    "opencode-go": "OpenCode Go",
+  },
+  thinkingLevels: {
+    off: "关闭",
+    minimal: "最小",
+    low: "低",
+    medium: "中",
+    high: "高",
+    xhigh: "超高",
+  },
+  routingRoles: {
+    smol: "Smol(快/省)",
+    slow: "Slow(深)",
+    plan: "Plan",
+  },
+  errors: {
+    chooseProvider: "请选择 provider。",
+    enterApiKey: "请输入 API Key。",
+    enterBaseUrl: "请为 OpenAI-compatible provider 输入 Base URL。",
+    enterModelId: "请输入默认模型 ID。",
+    roleModelId: "请为 {{role}} 角色输入模型 ID,或清空该行。",
+    openProjectFirst: "保存 provider 设置之前请先打开项目。",
+    loadFailed: "加载 provider 设置失败。",
+    loadModelsFailed: "加载 provider 模型失败。",
+    saveFailed: "保存 provider 设置失败。",
+    runtimeIncomplete: "Provider 设置仍不完整。",
+    runtimeBootstrapFailed: "使用保存的 provider 启动 runtime 失败。",
+  },
+};
