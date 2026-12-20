@@ -199,6 +199,8 @@ const chat: Dictionary["chat"] = {
     feedbackToggle: "Add custom feedback (optional)",
     feedbackOnly: "Feedback only",
     feedbackPlaceholder: "Enter feedback...",
+    approvePrompt: "[plan-approved] Proceed with the plan above.",
+    rejectPrompt: "[plan-rejected] The plan is not viable. Please re-plan.",
   },
   recovery: {
     title: "Runtime Error",

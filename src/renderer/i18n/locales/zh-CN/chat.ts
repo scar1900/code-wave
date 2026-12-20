@@ -195,6 +195,8 @@ export default {
     feedbackToggle: "添加自定义反馈（可选）",
     feedbackOnly: "仅反馈",
     feedbackPlaceholder: "请输入反馈...",
+    approvePrompt: "[plan-approved] 请按上述计划执行。",
+    rejectPrompt: "[plan-rejected] 计划不可行，请重新规划。",
   },
   recovery: {
     title: "运行时错误",

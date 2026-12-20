@@ -140,6 +140,78 @@ describe("PlanApprovalSheet", () => {
     );
   });
 
+  it("sends localized English approve and reject prompts in the en-US locale", async () => {
+    useUiPreferencesStore.setState({ locale: "en-US" });
+
+    await act(async () => {
+      root.render(<PlanApprovalSheet />);
+    });
+
+    const approveButton = Array.from(
+      container.querySelectorAll(".sheet-actions .sheet-btn"),
+    ).find((b) => b.textContent?.includes("Approve")) as HTMLButtonElement;
+
+    await act(async () => {
+      approveButton.click();
+      await Promise.resolve();
+    });
+
+    expect(sendMessage).toHaveBeenCalledWith(
+      "test-handle",
+      expect.objectContaining({
+        input: expect.stringContaining("[plan-approved] Proceed with the plan above."),
+      }),
+    );
+    const approveInput = sendMessage.mock.calls.at(-1)?.[1] as { input: string };
+    expect(approveInput.input).not.toMatch(/[一-龥]/);
+
+    sendMessage.mockClear();
+    await act(async () => {
+      useChatStore.setState({ planAwaitingApproval: true });
+      root.render(<PlanApprovalSheet />);
+    });
+
+    const rejectButton = Array.from(
+      container.querySelectorAll(".sheet-actions .sheet-btn"),
+    ).find((b) => b.textContent?.includes("Reject")) as HTMLButtonElement;
+
+    await act(async () => {
+      rejectButton.click();
+      await Promise.resolve();
+    });
+
+    expect(sendMessage).toHaveBeenCalledWith(
+      "test-handle",
+      expect.objectContaining({
+        input: expect.stringContaining("[plan-rejected] The plan is not viable. Please re-plan."),
+      }),
+    );
+    const rejectInput = sendMessage.mock.calls.at(-1)?.[1] as { input: string };
+    expect(rejectInput.input).not.toMatch(/[一-龥]/);
+  });
+
+  it("sends Chinese approve prompt in the zh-CN locale", async () => {
+    await act(async () => {
+      root.render(<PlanApprovalSheet />);
+    });
+
+    const approveButton = Array.from(
+      container.querySelectorAll(".sheet-actions .sheet-btn"),
+    ).find((b) => b.textContent?.includes("批准")) as HTMLButtonElement;
+
+    await act(async () => {
+      approveButton.click();
+      await Promise.resolve();
+    });
+
+    expect(sendMessage).toHaveBeenCalledWith(
+      "test-handle",
+      expect.objectContaining({
+        input: expect.stringContaining("[plan-approved] 请按上述计划执行。"),
+      }),
+    );
+  });
+
   it("displays the resolved full plan path when activePlanFilePath is a local:// reference", async () => {
     useChatStore.setState({
       projectPath: "/repo",

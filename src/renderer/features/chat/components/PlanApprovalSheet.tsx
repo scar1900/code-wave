@@ -11,9 +11,6 @@ type FeedbackState =
   | { kind: "composing" }
   | { kind: "sending" };
 
-const APPROVE_PROMPT = "[plan-approved] 请按上述计划执行。";
-const REJECT_PROMPT = "[plan-rejected] 计划不可行，请重新规划。";
-
 function summarizePlanMessage(text: string | null, fallback: string): string {
   if (!text) {
     return fallback;
@@ -143,11 +140,11 @@ export function PlanApprovalSheet() {
     if (switchResult.ok) {
       setSessionControls(switchResult.sessionControls);
     }
-    await sendPlanMessage(appendFeedback(APPROVE_PROMPT));
+    await sendPlanMessage(appendFeedback(t("chat.planApproval.approvePrompt")));
   }
 
   async function handleReject() {
-    await sendPlanMessage(appendFeedback(REJECT_PROMPT));
+    await sendPlanMessage(appendFeedback(t("chat.planApproval.rejectPrompt")));
   }
 
   async function handleFeedbackSubmit() {
