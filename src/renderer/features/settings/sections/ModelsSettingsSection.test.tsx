@@ -272,6 +272,7 @@ describe("ModelsSettingsSection model discovery", () => {
 
     expect(button.textContent).toContain("settings.models.fetchFailed");
     expect(button.classList).toContain("is-error");
+    expect(button.getAttribute("title")).toBe("boom");
 
     await act(async () => {
       vi.advanceTimersByTime(1999);

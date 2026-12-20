@@ -60,6 +60,7 @@ function refKey(ref: ConfiguredModelRef | null | undefined): string {
 type ProviderDiscoveryState = {
   status: "idle" | "loading" | "ready" | "error";
   models: ProviderModelOption[];
+  errorDetail?: string;
 };
 
 type ProviderOAuthState = {
@@ -253,7 +254,7 @@ export function ModelsSettingsSection({
           [provider.id]: { status: "ready", models },
         }));
       })
-      .catch(() => {
+      .catch((error: unknown) => {
         if (
           generationRef.current.get(provider.id) !== generation ||
           !providersRef.current.some((current) => current.id === provider.id)
@@ -262,7 +263,11 @@ export function ModelsSettingsSection({
         }
         setDiscovery((prev) => ({
           ...prev,
-          [provider.id]: { status: "error", models: [] },
+          [provider.id]: {
+            status: "error",
+            models: [],
+            errorDetail: error instanceof Error ? error.message : String(error),
+          },
         }));
         const errorTimer = window.setTimeout(() => {
           if (
@@ -571,6 +576,10 @@ export function ModelsSettingsSection({
                 : discoveryState.status === "error"
                   ? t("settings.models.fetchFailed")
                   : t("settings.models.autoFetch");
+            const fetchButtonTitle =
+              discoveryState.status === "error"
+                ? (discoveryState.errorDetail ?? t("settings.models.fetchFailed"))
+                : fetchButtonText;
 
             return (
             <div
@@ -650,7 +659,7 @@ export function ModelsSettingsSection({
                       void fetchProviderModels(provider);
                     }
                   }}
-                  title={fetchButtonText}
+                  title={fetchButtonTitle}
                   aria-label={fetchButtonText}
                 >
                   <RefreshCw size={12} />

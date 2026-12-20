@@ -1,10 +1,12 @@
 import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { app } from "electron";
 import {
   getMacOsPathWithLocalBin,
   resolveBunExecutable,
 } from "@main/platform/path-env";
+import { buildSidecarEnv } from "@main/platform/proxy-settings";
 import type { SupportedProvider } from "@shared/types/provider";
 
 const OPENAI_CODEX_PROVIDER: SupportedProvider = "openai-codex";
@@ -41,13 +43,18 @@ export async function hasOAuthCredential(
 
 async function queryAuthStorageHasOAuth(): Promise<ProviderOAuthStatusResponse> {
   const helperPath = getProviderAuthStatusHelperPath();
+  const helperEnv = await buildSidecarEnv(process.env);
 
   return await new Promise<ProviderOAuthStatusResponse>((resolve) => {
-    const child = spawn(resolveBunExecutable(), [helperPath], {
+    const bunExecutable = resolveBunExecutable({
+      isPackaged: app.isPackaged,
+      resourcesPath: process.resourcesPath,
+    });
+    const child = spawn(bunExecutable, [helperPath], {
       cwd: process.cwd(),
       stdio: ["pipe", "pipe", "pipe"],
       env: {
-        ...process.env,
+        ...helperEnv,
         PATH: getMacOsPathWithLocalBin(process.env.PATH),
         CODEWAVE_RESOURCES_PATH:
           process.env.CODEWAVE_RESOURCES_PATH ?? process.resourcesPath,
