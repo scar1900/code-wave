@@ -46,6 +46,10 @@ mac:
       arch:
         - arm64
   hardenedRuntime: true
+  # The framework signature seals Chromium data packs, including localized packs.
+  # Avoid separate timestamp requests via Resources, Versions/A and Versions/Current.
+  signIgnore:
+    - '/Electron Framework\.framework/(?:Versions/[^/]+/)?Resources/(?:[^/]+\.lproj/)?[^/]+\.pak$'
   gatekeeperAssess: false
   entitlements: build/entitlements.mac.plist
   entitlementsInherit: build/entitlements.mac.plist
