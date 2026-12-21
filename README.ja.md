@@ -4,6 +4,10 @@
 
 **ひとつのデスクトップで、複数のモデルと並行開発。**
 
+[![Code Wave の製品紹介動画を見る](assets/code-wave-promo-poster.png)](assets/code-wave-promo.mp4)
+
+*44 秒の英語版製品紹介 · ポスターをクリックすると MP4 を再生します。*
+
 Code Wave は macOS 用の AI コーディングアシスタントです。モデルごとに計画と実装を分担し、会話の横で Git の差分を確認できます。お使いのアカウントや OpenAI 互換のサービスを接続できます。
 
 macOS 13+ · Apple Silicon · 0.1.0-beta.1 · [MIT](LICENSE)

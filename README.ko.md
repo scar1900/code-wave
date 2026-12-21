@@ -4,6 +4,10 @@
 
 **하나의 데스크톱에서 여러 모델로 병렬 개발하기**
 
+[![Code Wave 제품 소개 영상 보기](assets/code-wave-promo-poster.png)](assets/code-wave-promo.mp4)
+
+*44초 영어 제품 소개 영상 · 포스터를 클릭하면 MP4가 재생됩니다.*
+
 Code Wave는 macOS용 AI 코딩 도우미입니다. 한 모델로 계획하고 다른 모델로 구현한 뒤 대화 옆에서 Git 변경 사항을 검토하세요. 기존 계정이나 OpenAI 호환 서비스를 연결할 수 있습니다.
 
 macOS 13+ · Apple Silicon · 0.1.0-beta.1 · [MIT](LICENSE)

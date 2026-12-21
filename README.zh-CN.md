@@ -4,6 +4,10 @@
 
 **一个桌面，多种模型，并行编程。**
 
+[![观看 Code Wave 产品宣传视频](assets/code-wave-promo-poster.png)](assets/code-wave-promo.mp4)
+
+*44 秒英文产品介绍 · 点击封面播放 MP4。*
+
 Code Wave 是一款 macOS AI 编程助手。让一个模型做规划，另一个模型写代码，在会话旁边直接审查 Git 差异。你可以使用已有的模型账号、编程套餐和兼容 OpenAI 的服务。
 
 macOS 13+ · Apple Silicon · 0.1.0-beta.1 · [MIT](LICENSE)

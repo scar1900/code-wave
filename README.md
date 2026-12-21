@@ -4,6 +4,10 @@
 
 **One desktop. Multiple models. Parallel coding.**
 
+[![Watch the Code Wave product video](assets/code-wave-promo-poster.png)](assets/code-wave-promo.mp4)
+
+*44-second product introduction · Click the poster to play the MP4.*
+
 Code Wave is a macOS coding agent. Plan with one model, implement with another and review the Git diff next to the conversation. Connect your existing accounts or an OpenAI-compatible endpoint.
 
 macOS 13+ · Apple Silicon · 0.1.0-beta.1 · [MIT](LICENSE)
