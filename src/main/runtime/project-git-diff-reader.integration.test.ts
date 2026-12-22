@@ -4,7 +4,10 @@ import { existsSync, mkdtempSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { nodeProcessRunner } from "@main/platform/process-runner";
-import { ProjectGitDiffReader } from "./project-git-diff-reader";
+import {
+  classifyProjectGitDiffFailure,
+  ProjectGitDiffReader,
+} from "./project-git-diff-reader";
 
 function initRepo(dir: string): void {
   execFileSync("git", ["init", dir], { stdio: "pipe" });
@@ -29,6 +32,42 @@ describe("ProjectGitDiffReader (integration)", () => {
     dirs.push(dir);
     return dir;
   }
+
+  it("does not misclassify an initialized repository without a first commit", () => {
+    expect(
+      classifyProjectGitDiffFailure({
+        stderr: "fatal: ambiguous argument 'HEAD': unknown revision or path not in the working tree.",
+        message: "Command failed: git diff HEAD",
+      }),
+    ).toBe("git-execution-failed");
+  });
+
+  it("classifies Git failures from stderr before falling back to generic failures", () => {
+    expect(
+      classifyProjectGitDiffFailure({
+        stderr: "fatal: not a git repository (or any of the parent directories): .git",
+        message: "Command failed: git rev-parse HEAD",
+      }),
+    ).toBe("not-a-git-repository");
+    expect(
+      classifyProjectGitDiffFailure({ stderr: "FATAL: NOT A GIT REPOSITORY" }),
+    ).toBe("not-a-git-repository");
+    expect(classifyProjectGitDiffFailure(new Error("unexpected Git failure"))).toBe(
+      "git-execution-failed",
+    );
+  });
+
+  it("reports an initialized repository without a first commit as unavailable", async () => {
+    const dir = tmpDir();
+    initRepo(dir);
+
+    const reader = new ProjectGitDiffReader(nodeProcessRunner);
+    const result = await reader.read(dir);
+
+    expect(result.ok).toBe(false);
+    if (result.ok) throw new Error("Expected failure");
+    expect(result.reason).toBe("git-execution-failed");
+  });
 
   it("returns diff for a repo with modified and staged files", async () => {
     const dir = tmpDir();

@@ -83,6 +83,8 @@ describe("locale dictionaries", () => {
       "uncommitted",
       "vsHead",
       "noChanges",
+      "gitNotInitialized",
+      "gitDiffUnavailable",
       "loading",
       "retry",
       "missingFile",

@@ -283,6 +283,8 @@ const chat: Dictionary["chat"] = {
     uncommitted: "Uncommitted · vs HEAD",
     vsHead: "vs {{branch}}",
     noChanges: "No changes",
+    gitNotInitialized: "Git not initialized",
+    gitDiffUnavailable: "Unable to load Git changes",
     loading: "Loading...",
     retry: "Retry",
     missingFile: "File not found in diff",

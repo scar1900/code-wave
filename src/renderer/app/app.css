@@ -1078,6 +1078,34 @@ body.three-col .inspector {
   color: var(--muted);
 }
 
+.git-diff-empty-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow-y: auto;
+  text-align: center;
+}
+
+.git-diff-empty-state__content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.git-diff-empty-state__robot {
+  display: block;
+  width: 96px;
+  height: 96px;
+  flex: 0 0 auto;
+}
+
+.git-diff-empty-state__label {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+}
+
 .diff-file-card {
   margin-bottom: 12px;
   border: 2px solid var(--border);

@@ -2,6 +2,7 @@ import { useInspectorStore } from "./inspector-store";
 import { effectiveInspectorDiffPath } from "./inspector-paths";
 import { useT } from "@renderer/i18n/useT";
 import { useEffect, useRef } from "react";
+import { GitDiffEmptyState } from "./GitDiffEmptyState";
 
 export function GitDiffView() {
   const t = useT();
@@ -33,6 +34,26 @@ export function GitDiffView() {
 
   // Error state
   if (diff.status === "error") {
+    if (diff.reason === "not-a-git-repository") {
+      return (
+        <GitDiffEmptyState kind="not-initialized">
+          {t("chat.inspector.gitNotInitialized")}
+        </GitDiffEmptyState>
+      );
+    }
+
+    if (diff.reason === "git-execution-failed") {
+      return (
+        <GitDiffEmptyState
+          kind="unavailable"
+          onRetry={retry}
+          retryLabel={t("chat.inspector.retry")}
+        >
+          {t("chat.inspector.gitDiffUnavailable")}
+        </GitDiffEmptyState>
+      );
+    }
+
     return (
       <div className="inspector-pane">
         <div className="inspector-error">{diff.detail}</div>
@@ -51,7 +72,9 @@ export function GitDiffView() {
 
   if (value.files.length === 0) {
     return (
-      <div className="inspector-pane">{t("chat.inspector.noChanges")}</div>
+      <GitDiffEmptyState kind="no-changes">
+        {t("chat.inspector.noChanges")}
+      </GitDiffEmptyState>
     );
   }
 

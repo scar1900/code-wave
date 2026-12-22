@@ -86,13 +86,33 @@ describe("GitDiffView", () => {
         root.render(<GitDiffView />);
       });
 
-      expect(container.textContent).toContain("fatal: not a git repository");
+      expect(container.textContent).toContain("chat.inspector.gitDiffUnavailable");
+      expect(container.textContent).not.toContain("fatal: not a git repository");
       const retryBtn = container.querySelector("button");
       expect(retryBtn).not.toBeNull();
       expect(retryBtn!.textContent).toBe("chat.inspector.retry");
 
       await act(async () => retryBtn!.click());
       expect(mockStore.retryProjectDiff).toHaveBeenCalledOnce();
+    });
+  });
+
+  describe("not-a-repository state", () => {
+    it("shows the initialization message without exposing Git output", async () => {
+      mockStore.diff = {
+        status: "error",
+        projectPath: "/test",
+        reason: "not-a-git-repository",
+        detail: "fatal: NOT A GIT REPOSITORY",
+      };
+
+      await act(async () => {
+        root.render(<GitDiffView />);
+      });
+
+      expect(container.textContent).toContain("chat.inspector.gitNotInitialized");
+      expect(container.textContent).not.toContain("fatal");
+      expect(container.querySelector("button")).toBeNull();
     });
   });
 
@@ -127,7 +147,11 @@ describe("GitDiffView", () => {
         root.render(<GitDiffView />);
       });
 
-      expect(container.textContent).toBe("chat.inspector.noChanges");
+      const emptyState = container.querySelector(".git-diff-empty-state");
+      expect(emptyState).not.toBeNull();
+      expect(emptyState!.textContent).toContain("chat.inspector.noChanges");
+      expect(emptyState!.querySelector("svg")).not.toBeNull();
+      expect(emptyState!.querySelector("svg")!.getAttribute("aria-hidden")).toBe("true");
     });
   });
 
